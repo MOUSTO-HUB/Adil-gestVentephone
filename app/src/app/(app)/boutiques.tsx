@@ -112,7 +112,6 @@ export default function Boutiques() {
 
   return (
     <Ecran titre="Boutiques" sousTitre={`${profil.boutiques.length} boutique(s)`} enHaut>
-      <Message texte={message?.texte ?? null} type={message?.type} />
       {profil.boutiques.map((b) =>
         edition?.id === b.id ? (
           <Carte key={b.id} titre={`Modifier ${b.nom} (${b.prefixe})`} icone="create">
@@ -187,6 +186,7 @@ export default function Boutiques() {
           chargement={envoi}
         />
       </Carte>
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

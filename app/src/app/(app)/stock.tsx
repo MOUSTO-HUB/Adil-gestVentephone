@@ -98,7 +98,6 @@ export default function Stock() {
       {scannerDisponible ? (
         <Bouton titre="Scanner un code" variante="secondaire" onPress={() => setScanner(true)} />
       ) : null}
-      <Message texte={message} />
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: archives }}
@@ -141,6 +140,7 @@ export default function Stock() {
         surCode={(code) => void ouvrirCode(code)}
         fermer={() => setScanner(false)}
       />
+      <Message texte={message} />
     </Ecran>
   );
 }

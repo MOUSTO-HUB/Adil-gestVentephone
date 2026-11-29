@@ -120,7 +120,6 @@ export default function ConsultationGarantie() {
       {scannerDisponible ? (
         <Bouton titre="Scanner l’IMEI" variante="secondaire" onPress={() => setScanner(true)} />
       ) : null}
-      <Message texte={erreur} />
       {horsLigne && !local ? (
         <Message texte="Hors ligne : aucune vente de cet IMEI dans les données de cet appareil (60 derniers jours)." />
       ) : null}
@@ -157,6 +156,7 @@ export default function ConsultationGarantie() {
         </Carte>
       ) : null}
       <Scanner visible={scanner} surCode={chercher} fermer={() => setScanner(false)} />
+      <Message texte={erreur} />
     </Ecran>
   );
 }

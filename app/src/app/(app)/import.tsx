@@ -117,7 +117,6 @@ export default function ImportCatalogue() {
         chargement={envoi && !rapport}
       />
       {fichier ? <Texte discret>Fichier : {fichier.nom}</Texte> : null}
-      <Message texte={erreur} />
 
       {rapport ? (
         <Carte>
@@ -145,6 +144,7 @@ export default function ImportCatalogue() {
           chargement={envoi}
         />
       ) : null}
+      <Message texte={erreur} />
     </Ecran>
   );
 }

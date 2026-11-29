@@ -39,7 +39,10 @@ import type { Changement } from './entites.js';
  * Chaque fonctionnalité ajoute ici ses types et le schéma de leur contenu.
  */
 export const schemasContenus = {
-  /** Ajustement de la quantité d'un accessoire (inventaire, casse) ; gérant ou propriétaire. */
+  /**
+   * Ajustement de la quantité d'un produit (inventaire, casse, première mise en stock) ;
+   * gérant ou propriétaire. Téléphone : seulement ceux sans IMEI.
+   */
   STOCK_AJUSTER: z.object({
     produitId: z.uuid(),
     delta: z

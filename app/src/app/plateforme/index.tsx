@@ -133,12 +133,12 @@ function ConnexionConcepteur() {
           qui="un autre concepteur (Comptes › Appareils autorisés)"
         />
       ) : null}
-      <Message texte={erreur} />
       <Bouton
         titre={codeDemande ? 'Autoriser cet appareil et se connecter' : 'Se connecter'}
         onPress={valider}
         chargement={envoi}
       />
+      <Message texte={erreur} />
     </Ecran>
   );
 }
@@ -280,7 +280,6 @@ function Commerces() {
           );
         })}
       </View>
-      <Message texte={erreur} />
       {liste && liste.length === 0 ? <Texte discret>Aucun commerce.</Texte> : null}
       {total.map((x) => (
         <Pressable
@@ -331,6 +330,7 @@ function Commerces() {
           </Texte>
         </Pressable>
       ))}
+      <Message texte={erreur} />
     </Ecran>
   );
 }

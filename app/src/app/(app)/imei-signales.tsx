@@ -94,7 +94,6 @@ export default function ImeiSignales() {
 
   return (
     <Ecran titre="IMEI signalés" sousTitre="Téléphones volés ou bloqués" enHaut>
-      <Message texte={message?.texte ?? null} type={message?.type} />
       {gestion ? (
         <Carte titre="Signaler un IMEI" icone="warning">
           <TextInput
@@ -155,6 +154,7 @@ export default function ImeiSignales() {
           ) : null}
         </Carte>
       ))}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

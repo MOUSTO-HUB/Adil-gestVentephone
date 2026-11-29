@@ -51,7 +51,6 @@ export default function TableauConcepteur() {
 
   return (
     <Ecran enHaut titre="Tableau de bord" sousTitre="Commerçants abonnés à la plateforme">
-      <Message texte={erreur} />
       <Grille>
         <Indicateur
           libelle="Encaissé ce mois"
@@ -138,6 +137,7 @@ export default function TableauConcepteur() {
           </Pressable>
         ))}
       </Carte>
+      <Message texte={erreur} />
     </Ecran>
   );
 }

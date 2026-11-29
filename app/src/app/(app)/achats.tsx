@@ -97,7 +97,6 @@ export default function Achats() {
           );
         })}
       </View>
-      <Message texte={erreur} />
       {achats && visibles.length === 0 ? <Texte discret>Aucun bon d’achat.</Texte> : null}
       {visibles.map((a) => {
         const reste = a.statut === 'ANNULE' ? 0 : a.montantTotal - a.montantPaye;
@@ -145,6 +144,7 @@ export default function Achats() {
           </View>
         );
       })}
+      <Message texte={erreur} />
     </Ecran>
   );
 }

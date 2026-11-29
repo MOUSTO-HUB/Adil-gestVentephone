@@ -68,7 +68,6 @@ export default function Appareils() {
       titre="Appareils connectés"
       sousTitre="Déconnectez un appareil perdu, volé ou d’un employé parti."
     >
-      <Message texte={erreur} />
       {appareils?.length === 0 ? <Texte discret>Aucun appareil connecté.</Texte> : null}
       {appareils?.map((a) => (
         <Carte key={a.id}>
@@ -90,6 +89,7 @@ export default function Appareils() {
           )}
         </Carte>
       ))}
+      <Message texte={erreur} />
     </Ecran>
   );
 }

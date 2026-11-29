@@ -257,7 +257,6 @@ export default function Caisse() {
           </Carte>
         </>
       ) : null}
-      <Message texte={message} />
 
       {historique.length ? <Texte gras>Caisses</Texte> : null}
       {historique.map((c) => (
@@ -281,6 +280,7 @@ export default function Caisse() {
         </Pressable>
       ))}
       <Bouton titre="Dépenses" variante="secondaire" onPress={() => router.push('/depenses')} />
+      <Message texte={message} />
     </Ecran>
   );
 }

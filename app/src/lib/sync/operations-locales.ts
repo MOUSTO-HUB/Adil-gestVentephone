@@ -40,7 +40,17 @@ const APPLIQUER: { [T in TypeOperation]: AppliquerLocal<T> } = {
       'SELECT id, quantite FROM stock WHERE produitId = ? AND boutiqueId = ?',
       [contenu.produitId, boutiqueId],
     );
-    const controle = controlerAjustementStock(stock?.quantite ?? 0, contenu.delta);
+    const avecImei = await tx.premier<{ n: number }>(
+      `SELECT COUNT(*) AS n FROM article a JOIN produit p ON p.id = a.produitId
+        WHERE a.produitId = ? AND a.boutiqueId = ? AND p.type = 'TELEPHONE'
+          AND a.statut IN ('EN_STOCK', 'A_REPARER')`,
+      [contenu.produitId, boutiqueId],
+    );
+    const controle = controlerAjustementStock(
+      stock?.quantite ?? 0,
+      contenu.delta,
+      avecImei?.n ?? 0,
+    );
     if (!controle.ok) throw new ErreurOperation(controle.motif);
     if (stock) {
       await tx.executer('UPDATE stock SET quantite = quantite + ? WHERE id = ?', [

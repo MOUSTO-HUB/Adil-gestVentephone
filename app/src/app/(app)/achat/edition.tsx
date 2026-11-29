@@ -409,7 +409,6 @@ function Formulaire({
       </Carte>
 
       <Champ libelle="Note (facultatif)" value={note} onChangeText={setNote} />
-      <Message texte={erreur} />
       <Bouton
         titre={achat ? 'Enregistrer les corrections' : 'Enregistrer le bon'}
         icone="save"
@@ -417,6 +416,7 @@ function Formulaire({
         chargement={envoi}
       />
       <Bouton titre="Annuler" variante="secondaire" onPress={() => router.back()} />
+      <Message texte={erreur} />
     </Ecran>
   );
 }

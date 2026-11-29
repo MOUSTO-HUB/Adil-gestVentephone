@@ -21,8 +21,11 @@ Touchez un produit : quantité en stock, téléphones présents avec leur IMEI, 
 ![Fiche produit](../images/produit.png)
 
 - **Alerte de stock bas** : fixez le **seuil** (0 = pas d'alerte), **Enregistrer le seuil**.
-- **Ajuster la quantité** d'un accessoire (ex. `-2` pour une casse, `5` pour une
-  trouvaille) avec un **motif** obligatoire. L'ajustement est inscrit au journal.
+- **Ajuster la quantité** de **tout produit**, même créé à l'instant (ex. `-2` pour une
+  casse, `5` pour une trouvaille ou une première mise en stock) avec un **motif**
+  obligatoire. Pour un **téléphone**, l'ajustement porte sur ceux reçus **sans IMEI** ;
+  ceux enregistrés par IMEI sortent un par un (**Sortir du stock**). L'ajustement est
+  inscrit au journal ; le résultat s'affiche en bas de la fiche.
 - **Sortir du stock** un téléphone (perte, casse, vol) avec un motif.
 - Un téléphone **à réparer** (repris en troc) se remet en vente depuis l'écran **Trocs**.
 

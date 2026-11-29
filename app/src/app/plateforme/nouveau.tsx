@@ -147,13 +147,13 @@ export default function NouveauCommercant() {
         />
         <Texte discret>Un mot de passe provisoire sera créé et affiché une seule fois.</Texte>
       </Carte>
-      <Message texte={erreur} />
       <Bouton
         titre="Créer le commerçant"
         icone="checkmark-circle"
         onPress={valider}
         chargement={envoi}
       />
+      <Message texte={erreur} />
     </Ecran>
   );
 }

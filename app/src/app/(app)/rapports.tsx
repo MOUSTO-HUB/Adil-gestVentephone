@@ -341,7 +341,6 @@ export default function Rapports() {
           texte="Hors ligne : calcul sur les données de cet appareil (60 derniers jours)."
         />
       ) : null}
-      <Message texte={message} />
 
       {resultat?.type === 'ventes' ? (
         <>
@@ -444,6 +443,7 @@ export default function Rapports() {
           />
         </>
       ) : null}
+      <Message texte={message} />
     </Ecran>
   );
 }

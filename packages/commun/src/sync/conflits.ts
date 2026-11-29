@@ -33,7 +33,20 @@ export function controlerSortieArticle(
 }
 
 /** Un ajustement ne peut pas rendre le stock négatif (une autre opération l'a déjà fait baisser). */
-export function controlerAjustementStock(quantiteActuelle: number, delta: number): Controle {
+export function controlerAjustementStock(
+  quantiteActuelle: number,
+  delta: number,
+  /** Téléphones : ceux enregistrés par IMEI ne sortent qu'un par un (« Sortir du stock »). */
+  avecImei = 0,
+): Controle {
+  if (avecImei > 0 && quantiteActuelle + delta < avecImei) {
+    const sansImei = Math.max(0, quantiteActuelle - avecImei);
+    return {
+      ok: false,
+      statut: 'CONFLIT',
+      motif: `${sansImei} téléphone(s) sans IMEI en stock : on ne peut en retirer plus. Les ${avecImei} téléphone(s) enregistrés par IMEI sortent un par un (Sortir du stock).`,
+    };
+  }
   if (quantiteActuelle + delta < 0) {
     return {
       ok: false,

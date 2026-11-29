@@ -535,7 +535,6 @@ export default function NouveauRetour() {
           <Bouton titre="Ouvrir la caisse" onPress={() => router.push('/caisse')} />
         </Carte>
       ) : null}
-      <Message texte={message} />
       <Bouton
         titre="Valider le retour"
         chargement={envoi}
@@ -543,6 +542,7 @@ export default function NouveauRetour() {
         onPress={() => void valider()}
       />
       <Bouton titre="Annuler" variante="secondaire" onPress={() => router.back()} />
+      <Message texte={message} />
     </Ecran>
   );
 }

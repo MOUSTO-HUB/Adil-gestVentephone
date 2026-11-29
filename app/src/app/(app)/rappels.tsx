@@ -111,7 +111,6 @@ export default function Rappels() {
       {!proprietaire ? (
         <Message type="info" texte="Réglages fixés par le propriétaire (lecture seule)." />
       ) : null}
-      <Message texte={message?.texte ?? null} type={message?.type} />
       {saisie ? (
         <>
           <Carte titre="Rappels automatiques" icone="notifications">
@@ -177,6 +176,7 @@ export default function Rappels() {
       ) : !message ? (
         <Texte discret>Chargement…</Texte>
       ) : null}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

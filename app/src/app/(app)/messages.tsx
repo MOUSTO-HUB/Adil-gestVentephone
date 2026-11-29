@@ -147,7 +147,6 @@ export default function Messages() {
         valeurs={[onglet]}
         surChoix={([o]) => o && setOnglet(o)}
       />
-      <Message texte={message?.texte ?? null} type={message?.type} />
 
       {onglet === 'historique' ? (
         <>
@@ -254,6 +253,7 @@ export default function Messages() {
           })}
         </>
       )}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

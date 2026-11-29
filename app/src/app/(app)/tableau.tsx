@@ -214,7 +214,6 @@ export default function TableauDeBord() {
           surChoix={([v]) => v && setBoutique(v)}
         />
       ) : null}
-      <Message texte={message} />
       {chargement && !tableau ? <Texte discret>Chargement…</Texte> : null}
 
       {tableau ? (
@@ -401,6 +400,7 @@ export default function TableauDeBord() {
           ) : null}
         </>
       ) : null}
+      <Message texte={message} />
     </Ecran>
   );
 }

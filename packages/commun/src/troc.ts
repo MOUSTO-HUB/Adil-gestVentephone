@@ -132,15 +132,9 @@ export function erreurReprise(
   return null;
 }
 
-/** Fiche client obligatoire pour un troc, avec sa pièce d'identité. */
-export function erreurClientTroc(
-  client: { typePiece: string | null; numeroPiece: string | null } | null,
-): string | null {
-  if (!client) return 'Troc : choisissez ou créez la fiche du client.';
-  if (!client.typePiece || !client.numeroPiece?.trim()) {
-    return 'Troc : enregistrez la pièce d’identité du client (type et numéro) sur sa fiche.';
-  }
-  return null;
+/** Fiche client obligatoire pour un troc ; la pièce d'identité y est facultative. */
+export function erreurClientTroc(client: object | null): string | null {
+  return client ? null : 'Troc : choisissez ou créez la fiche du client.';
 }
 
 const montant = z.number().int('Montant entier attendu.').min(0);

@@ -100,7 +100,6 @@ export default function Concepteurs() {
           <Bouton titre="C’est noté" variante="secondaire" onPress={() => setProvisoire(null)} />
         </Carte>
       ) : null}
-      <Message texte={erreur} />
       <NouveauConcepteur surCree={(p) => void action(async () => setProvisoire(p))} />
 
       {(comptes ?? []).map((compte) => (
@@ -150,6 +149,7 @@ export default function Concepteurs() {
           }
         />
       ))}
+      <Message texte={erreur} />
     </Ecran>
   );
 }
@@ -193,7 +193,6 @@ function NouveauConcepteur({ surCree }: { surCree: (p: Provisoire) => void }) {
         autoCapitalize="none"
         autoCorrect={false}
       />
-      <Message texte={erreur} />
       <Bouton
         titre="Créer le compte"
         icone="checkmark"
@@ -201,6 +200,7 @@ function NouveauConcepteur({ surCree }: { surCree: (p: Provisoire) => void }) {
         onPress={() => void creer()}
       />
       <Bouton titre="Annuler" variante="secondaire" onPress={() => setOuvert(false)} />
+      <Message texte={erreur} />
     </Carte>
   );
 }

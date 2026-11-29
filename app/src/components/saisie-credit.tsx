@@ -70,7 +70,7 @@ export function SaisieCredit({
       {!client ? (
         <Message
           type="info"
-          texte="Choisissez le client : sa fiche complète (pièce d’identité, adresse) est obligatoire."
+          texte="Choisissez le client : sa fiche avec téléphone et adresse est obligatoire (pièce d’identité facultative)."
         />
       ) : erreurFiche ? (
         <>

@@ -221,7 +221,6 @@ export default function FicheCredit() {
         />
       </Carte>
 
-      <Message texte={message?.texte ?? null} type={message?.type} />
       {recu && reglages ? (
         <Carte titre="Reçu de la tranche" icone="receipt">
           <Texte>
@@ -346,6 +345,7 @@ export default function FicheCredit() {
           />
         </Carte>
       ) : null}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

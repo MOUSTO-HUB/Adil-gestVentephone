@@ -139,7 +139,6 @@ export default function Trocs() {
         valeurs={[filtre]}
         surChoix={([v]) => v && setFiltre(v as 'TOUS' | 'A_REPARER')}
       />
-      <Message texte={message?.texte ?? null} type={message?.type} />
       {trocs?.length === 0 ? (
         <Texte discret>
           Aucun troc{filtre === 'A_REPARER' ? ' à réparer' : ''}. Un troc se fait depuis l’écran de
@@ -223,6 +222,7 @@ export default function Trocs() {
           ) : null}
         </Carte>
       ))}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

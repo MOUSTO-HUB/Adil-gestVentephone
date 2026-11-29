@@ -144,7 +144,6 @@ export default function GrilleReprise() {
 
   return (
     <Ecran titre="Grille de reprise" sousTitre="Valeur des téléphones repris en troc" enHaut>
-      <Message texte={message?.texte ?? null} type={message?.type} />
       {modele ? (
         <Carte titre={modele.nom} icone="phone-portrait">
           <Choix
@@ -219,6 +218,7 @@ export default function GrilleReprise() {
           ))}
         </Carte>
       )}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

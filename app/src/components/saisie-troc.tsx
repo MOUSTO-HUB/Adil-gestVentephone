@@ -131,11 +131,14 @@ export function SaisieTroc({
       {!client ? (
         <Message
           type="info"
-          texte="Choisissez le client ci-dessous : sa fiche (avec pièce d’identité) est obligatoire pour un troc."
+          texte="Choisissez le client : sa fiche est obligatoire pour un troc (pièce d’identité facultative)."
         />
       ) : sansPiece ? (
         <>
-          <Message texte={`Enregistrez la pièce d’identité de ${client.nom} sur sa fiche.`} />
+          <Message
+            type="info"
+            texte={`Conseillé : la pièce d’identité de ${client.nom} sur sa fiche (facultatif).`}
+          />
           <Bouton
             titre="Compléter la fiche client"
             variante="secondaire"

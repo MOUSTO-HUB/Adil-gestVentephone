@@ -69,10 +69,13 @@ espèces** remet le total en espèces.
 
 ## 4. Client, options
 
-- **Client (facultatif)** : un seul champ, **Nom ou téléphone du client**. Un client
-  enregistré apparaît pendant que vous tapez : touchez-le (un client grossiste reçoit
+- **Client (facultatif)** : une liste déroulante **Nom ou téléphone du client**. Touchez-la
+  (ou la flèche) : **tous les clients** s'affichent ; tapez quelques lettres ou chiffres
+  pour filtrer, puis touchez le client (un client grossiste, marqué « gros », reçoit
   automatiquement le prix de gros ; sa facture peut lui être envoyée par SMS ou WhatsApp).
-  Un client de passage : ce que vous tapez sert de nom (ou de contact si c'est un numéro).
+  **Créer une fiche client**, en bas de la liste, ouvre une nouvelle fiche sans perdre la
+  vente en cours. Un client de passage : ce que vous tapez sert de nom (ou de contact si
+  c'est un numéro).
 - **Coordonnées pour la facture (nom, contact, adresse)** : touchez cette ligne pour
   dérouler les trois champs et les compléter. Ils sont remplis tout seuls pour un client
   enregistré ; un ✓ indique qu'ils contiennent déjà quelque chose.
@@ -91,8 +94,11 @@ espèces** remet le total en espèces.
 
 ![Total et paiement rempli d'office](../images/vente-paiement.jpg)
 
-Touchez **Encaisser**, en bas de l'écran. L'écran affiche la monnaie à rendre et le numéro de facture, puis
-demande : **« Imprimer une facture pour le client ? »**
+Touchez **Encaisser**, en bas de l'écran. **Juste en dessous** du bouton apparaissent la
+confirmation (numéro de facture, monnaie à rendre) puis la question **« Imprimer une facture
+pour le client ? »**. Une erreur (caisse fermée, paiement incomplet…) s'affiche au même
+endroit : dans toute l'application, les messages apparaissent **en bas, après le bouton**
+que vous venez de toucher.
 
 - **Non** : la vente est terminée (le reçu reste disponible).
 - **Oui, faire la facture** : le **nom**, le **contact** et l'**adresse** du client

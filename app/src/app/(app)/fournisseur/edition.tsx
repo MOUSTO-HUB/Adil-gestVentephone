@@ -32,7 +32,7 @@ function Formulaire({ fournisseur }: { fournisseur: FournisseurSync | null }) {
   const [telephone, setTelephone] = useState(fournisseur?.telephone ?? '');
   const [adresse, setAdresse] = useState(fournisseur?.adresse ?? '');
   const [note, setNote] = useState(fournisseur?.note ?? '');
-  const [archive, setArchive] = useState(fournisseur?.archive ?? false);
+  const [archive, setArchive] = useState(!!fournisseur?.archive);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
 
@@ -92,9 +92,9 @@ function Formulaire({ fournisseur }: { fournisseur: FournisseurSync | null }) {
           <Texte>{archive ? '☑' : '☐'} Archivé</Texte>
         </Pressable>
       ) : null}
-      <Message texte={erreur} />
       <Bouton titre="Enregistrer" onPress={() => void valider()} chargement={envoi} />
       <Bouton titre="Annuler" variante="secondaire" onPress={() => router.back()} />
+      <Message texte={erreur} />
     </Ecran>
   );
 }

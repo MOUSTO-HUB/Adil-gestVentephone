@@ -70,7 +70,6 @@ export default function Connexion() {
           qui="votre propriétaire (Menu › Appareils autorisés) ou au service GestVente"
         />
       ) : null}
-      <Message texte={erreur} />
       <Bouton
         titre={codeDemande ? 'Autoriser cet appareil et se connecter' : 'Se connecter'}
         onPress={valider}
@@ -87,6 +86,7 @@ export default function Connexion() {
           })
         }
       />
+      <Message texte={erreur} />
     </Ecran>
   );
 }

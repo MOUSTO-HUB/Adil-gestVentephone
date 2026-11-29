@@ -41,7 +41,6 @@ export default function AppareilsPlateforme() {
           ? 'Le commerçant ou un employé change d’appareil : créez-lui un code d’autorisation (il le saisit à la connexion) et retirez l’ancien appareil.'
           : 'Un concepteur change d’appareil : un autre concepteur lui crée un code d’autorisation (à saisir à la connexion) et retire l’ancien appareil.'}
       </Texte>
-      <Message texte={erreur} />
       {donnees ? (
         <AppareilsAutorises
           donnees={donnees}
@@ -55,6 +54,7 @@ export default function AppareilsPlateforme() {
           revoquer={(id) => requete<void>(`/appareils/${id}/revocation`, { methode: 'POST' })}
         />
       ) : null}
+      <Message texte={erreur} />
     </Ecran>
   );
 }

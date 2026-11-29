@@ -24,7 +24,10 @@ async function correctionStock(
   return stock ? [{ seq: 0, entite: 'stock', id: stock.id, donnees: versStock(stock) }] : [];
 }
 
-/** Ajustement de la quantité d'un accessoire, avec motif (inventaire, casse…). */
+/**
+ * Ajustement de la quantité d'un produit, avec motif (inventaire, casse, produit nouveau).
+ * Téléphone : la quantité de ceux reçus sans IMEI ; ceux enregistrés par IMEI restent.
+ */
 export const stockAjuster: Gestionnaire<'STOCK_AJUSTER'> = {
   type: 'STOCK_AJUSTER',
   roles: GESTION,
@@ -35,15 +38,18 @@ export const stockAjuster: Gestionnaire<'STOCK_AJUSTER'> = {
       select: { type: true },
     });
     if (!produit) return { ok: false, statut: 'REJETEE', motif: 'Produit inconnu.' };
-    if (produit.type !== 'ACCESSOIRE') {
-      return {
-        ok: false,
-        statut: 'REJETEE',
-        motif: 'Un téléphone se gère par son IMEI, pas par quantité.',
-      };
-    }
+    const avecImei =
+      produit.type === 'TELEPHONE'
+        ? await tx.article.count({
+            where: {
+              produitId: contenu.produitId,
+              boutiqueId: operation.boutiqueId,
+              statut: { in: ['EN_STOCK', 'A_REPARER'] },
+            },
+          })
+        : 0;
     const existant = await stockDe(tx, contenu.produitId, operation.boutiqueId);
-    const controle = controlerAjustementStock(existant?.quantite ?? 0, contenu.delta);
+    const controle = controlerAjustementStock(existant?.quantite ?? 0, contenu.delta, avecImei);
     if (!controle.ok) return controle;
 
     const stock = existant

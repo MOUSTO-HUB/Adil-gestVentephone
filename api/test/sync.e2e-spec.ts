@@ -339,11 +339,26 @@ describe('Synchronisation (e2e)', () => {
         operation('STOCK_AJUSTER', { produitId: accessoireId, delta: 0, motif: 'Essai' }),
       ]);
       expect(contenu).toMatchObject({ statut: 'REJETEE', motif: expect.stringMatching(/nulle/) });
+    });
 
-      const [telephone] = await envoyer(gerant, [
-        operation('STOCK_AJUSTER', { produitId: telephoneId, delta: 1, motif: 'Essai' }),
+    it('ajuste aussi un téléphone (ceux sans IMEI), jamais sous ceux enregistrés par IMEI', async () => {
+      const avant = await quantite(telephoneId);
+      const [plus] = await envoyer(gerant, [
+        operation('STOCK_AJUSTER', { produitId: telephoneId, delta: 1, motif: 'Reçu sans IMEI' }),
       ]);
-      expect(telephone).toMatchObject({ statut: 'REJETEE', motif: expect.stringMatching(/IMEI/) });
+      expect(plus).toMatchObject({ statut: 'APPLIQUEE' });
+      expect(await quantite(telephoneId)).toBe(avant + 1);
+
+      const [trop] = await envoyer(gerant, [
+        operation('STOCK_AJUSTER', { produitId: telephoneId, delta: -2, motif: 'Recomptage' }),
+      ]);
+      expect(trop).toMatchObject({ statut: 'CONFLIT', motif: expect.stringMatching(/IMEI/) });
+
+      const [moins] = await envoyer(gerant, [
+        operation('STOCK_AJUSTER', { produitId: telephoneId, delta: -1, motif: 'Recomptage' }),
+      ]);
+      expect(moins).toMatchObject({ statut: 'APPLIQUEE' });
+      expect(await quantite(telephoneId)).toBe(avant);
     });
 
     it("un identifiant d'opération ne peut pas être repris par un autre appareil", async () => {

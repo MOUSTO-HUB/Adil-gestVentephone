@@ -104,7 +104,6 @@ export default function Synchronisation() {
       ) : null}
 
       {gestion ? <Texte gras>Conflits à traiter</Texte> : null}
-      <Message texte={erreur} />
       {gestion && conflits?.length === 0 ? <Texte discret>Aucun conflit.</Texte> : null}
       {conflits?.map((c) => (
         <Carte key={c.id}>
@@ -120,6 +119,7 @@ export default function Synchronisation() {
           />
         </Carte>
       ))}
+      <Message texte={erreur} />
     </Ecran>
   );
 }

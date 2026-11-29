@@ -41,7 +41,6 @@ export default function CompteConcepteur() {
       sousTitre={compte ? `${compte.nom} (${compte.identifiant})` : undefined}
       retour={!compte?.doitChangerMotDePasse}
     >
-      <Message texte={erreur} />
       {compte ? (
         <>
           {compte.doitChangerMotDePasse ? (
@@ -65,6 +64,7 @@ export default function CompteConcepteur() {
           )}
         </>
       ) : null}
+      <Message texte={erreur} />
     </Ecran>
   );
 }

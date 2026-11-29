@@ -167,8 +167,6 @@ export default function FicheProduit() {
         </View>
       </View>
 
-      <Message texte={message?.texte ?? null} type={message?.type} />
-
       {gestion ? (
         <View style={styles.actions}>
           <View style={styles.action}>
@@ -232,10 +230,16 @@ export default function FicheProduit() {
         />
       ) : null}
 
-      {gestion && produit.type === 'ACCESSOIRE' ? (
+      {gestion ? (
         <>
+          {produit.type === 'TELEPHONE' ? (
+            <Texte discret>
+              Téléphones reçus sans IMEI : ajustez leur quantité ici. Ceux enregistrés par IMEI
+              sortent un par un (Sortir du stock, plus bas).
+            </Texte>
+          ) : null}
           <Champ
-            libelle="Ajuster la quantité (ex. -2 ou 5)"
+            libelle={`Ajuster la quantité (en stock : ${fiche.quantite} ; ex. -2 ou 5)`}
             value={delta}
             onChangeText={setDelta}
             keyboardType="numbers-and-punctuation"
@@ -263,6 +267,7 @@ export default function FicheProduit() {
           ))}
         </>
       ) : null}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

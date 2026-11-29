@@ -246,10 +246,10 @@ function Comptage({
           </Carte>
         );
       })}
-      <Message texte={message?.texte ?? null} type={message?.type} />
       {brouillon.lignes.length ? (
         <Bouton titre="Valider l’inventaire" onPress={() => void valider()} chargement={envoi} />
       ) : null}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

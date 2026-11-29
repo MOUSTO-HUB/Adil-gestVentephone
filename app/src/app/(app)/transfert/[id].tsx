@@ -210,8 +210,6 @@ export default function FicheTransfert() {
         ) : null}
       </Carte>
 
-      <Message texte={message?.texte ?? null} type={message?.type} />
-
       {aPreparer ? (
         <Carte titre="Préparer l’envoi" icone="paper-plane">
           {produitsTelephones.size ? (
@@ -317,6 +315,7 @@ export default function FicheTransfert() {
           />
         </Carte>
       ) : null}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

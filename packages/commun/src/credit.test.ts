@@ -50,12 +50,11 @@ describe('conditions du crédit', () => {
     adresse: 'Madina, Conakry',
   };
 
-  it('fiche client complète : pièce et adresse', () => {
+  it('fiche client : adresse exigée, pièce d’identité facultative', () => {
     expect(erreurFicheCredit(fiche)).toBeNull();
     expect(erreurFicheCredit(null)).toMatch(/fiche/);
-    expect(erreurFicheCredit({ ...fiche, adresse: ' ', numeroPiece: null })).toMatch(
-      /pièce d’identité, adresse/,
-    );
+    expect(erreurFicheCredit({ ...fiche, typePiece: null, numeroPiece: null })).toBeNull();
+    expect(erreurFicheCredit({ ...fiche, adresse: ' ', numeroPiece: null })).toMatch(/\(adresse\)/);
   });
 
   it('plafond : encours + nouveau crédit ; sans plafond, pas de crédit', () => {

@@ -36,7 +36,6 @@ export default function AppareilsAutorisesEquipe() {
         ordinateur : créez un code d’autorisation et donnez-le à la personne ; elle le saisit à la
         connexion. Appareil perdu, volé ou remplacé : retirez-le.
       </Texte>
-      <Message texte={erreur} />
       {donnees ? (
         <AppareilsAutorises
           donnees={donnees}
@@ -53,6 +52,7 @@ export default function AppareilsAutorisesEquipe() {
           }
         />
       ) : null}
+      <Message texte={erreur} />
     </Ecran>
   );
 }

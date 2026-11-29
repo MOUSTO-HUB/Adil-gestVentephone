@@ -138,7 +138,6 @@ export default function Demandes() {
           <Bouton titre="C’est noté" variante="secondaire" onPress={() => setAcces(null)} />
         </Carte>
       ) : null}
-      <Message texte={erreur} />
 
       <Section titre={`En attente (${enAttente.length})`} icone="notifications" />
       {demandes && !enAttente.length ? <Texte discret>Aucune demande en attente.</Texte> : null}
@@ -168,6 +167,7 @@ export default function Demandes() {
           </Texte>
         </Carte>
       ))}
+      <Message texte={erreur} />
     </Ecran>
   );
 }
@@ -246,13 +246,13 @@ function ReglageContact() {
         autoCapitalize="none"
         {...champ('email')}
       />
-      <Message texte={message?.texte ?? null} type={message?.type} />
       <Bouton
         titre="Enregistrer le contact"
         icone="save"
         chargement={envoi}
         onPress={() => void enregistrer()}
       />
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Carte>
   );
 }

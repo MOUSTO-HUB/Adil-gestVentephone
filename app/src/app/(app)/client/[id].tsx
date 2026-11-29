@@ -144,8 +144,6 @@ export default function FicheClient() {
         onPress={() => router.push({ pathname: '/client/edition', params: { id: client.id } })}
       />
 
-      <Message texte={message?.texte ?? null} type={message?.type} />
-
       <Carte>
         <Texte gras>Pièce d’identité</Texte>
         <Texte discret>
@@ -252,6 +250,7 @@ export default function FicheClient() {
           )
         ) : null}
       </Carte>
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

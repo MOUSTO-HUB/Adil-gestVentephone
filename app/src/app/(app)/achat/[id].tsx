@@ -231,7 +231,6 @@ export default function FicheAchat() {
           />
         ) : null}
       </Carte>
-      <Message texte={message?.texte ?? null} type={message?.type} />
 
       {actif ? (
         <Carte titre="Réception de la marchandise" icone="cube">
@@ -324,6 +323,7 @@ export default function FicheAchat() {
       {actif && rienRecu ? (
         <Bouton titre="Annuler le bon" variante="danger" onPress={() => void annuler()} />
       ) : null}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

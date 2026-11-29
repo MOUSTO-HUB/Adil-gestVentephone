@@ -231,7 +231,6 @@ export default function FicheCommercant() {
       {commerce.motifStatut && commerce.statut !== 'ACTIF' ? (
         <Message type="info" texte={`Motif : ${commerce.motifStatut}`} />
       ) : null}
-      <Message texte={erreur} />
       <Message type="succes" texte={info} />
       {acces ? (
         <Carte titre="Nouvel accès du propriétaire" icone="key">
@@ -532,6 +531,7 @@ export default function FicheCommercant() {
           />
         ) : null}
       </Carte>
+      <Message texte={erreur} />
     </Ecran>
   );
 }

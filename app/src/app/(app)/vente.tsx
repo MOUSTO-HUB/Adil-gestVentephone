@@ -15,7 +15,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Crypto from 'expo-crypto';
 import { router, useTheme } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Choix } from '@/components/choix';
 import { ChoixArticles } from '@/components/choix-articles';
 import { SaisieCredit } from '@/components/saisie-credit';
@@ -76,6 +76,8 @@ export default function Vente() {
   /** Facture envoyée au client par le serveur après l'encaissement (si un client est choisi). */
   const [envoiFacture, setEnvoiFacture] = useState<'NON' | 'SMS' | 'WHATSAPP'>('SMS');
   const [rechercheClient, setRechercheClient] = useState('');
+  /** Liste des clients déroulée sous le champ « Nom ou téléphone ». */
+  const [listeClients, setListeClients] = useState(false);
   // Coordonnées du client (facultatives), imprimées sur la facture.
   const [nomClient, setNomClient] = useState('');
   const [contactClient, setContactClient] = useState('');
@@ -118,9 +120,8 @@ export default function Vente() {
     [boutiqueId, profil?.id],
   );
   const clients = useLecture(
-    async (b) =>
-      rechercheClient.trim() ? (await rechercherClients(b, rechercheClient)).slice(0, 5) : [],
-    [rechercheClient],
+    async (b) => (listeClients ? (await rechercherClients(b, rechercheClient)).slice(0, 50) : []),
+    [rechercheClient, listeClients],
   );
 
   if (!profil || !boutique || !base)
@@ -377,60 +378,6 @@ export default function Vente() {
 
   return (
     <Ecran titre="Vente" sousTitre={boutique.nom} enHaut>
-      {derniere ? (
-        <Carte>
-          <Texte gras>Vente enregistrée · facture {derniere.numero}</Texte>
-          {derniere.reprise > 0 ? (
-            <Texte>
-              Reprise de l’ancien téléphone : {formaterMontant(derniere.reprise, monnaie)}
-            </Texte>
-          ) : null}
-          <Texte>Total : {formaterMontant(derniere.total, monnaie)}</Texte>
-          {derniere.creditId ? (
-            <Bouton
-              titre="Contrat et échéancier du crédit"
-              icone="document-text-outline"
-              onPress={() =>
-                router.push({ pathname: '/credit/[id]', params: { id: derniere.creditId! } })
-              }
-            />
-          ) : null}
-          <Message type="info" texte={infoPhotos} />
-          {derniere.rendu > 0 ? (
-            <Texte gras>Monnaie à rendre : {formaterMontant(derniere.rendu, monnaie)}</Texte>
-          ) : null}
-          {derniere.facture === null ? (
-            <View style={[styles.question, { borderColor: c.primaire }]}>
-              <Texte gras>Imprimer une facture pour le client ?</Texte>
-              <Texte discret>Oui : le nom, le contact et l’adresse du client sont demandés.</Texte>
-              <View style={styles.reponses}>
-                <View style={{ flex: 1 }}>
-                  <Bouton
-                    titre="Oui, faire la facture"
-                    icone="document-text"
-                    chargement={factureEnCours}
-                    onPress={() => void repondreFacture(true)}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Bouton
-                    titre="Non"
-                    variante="secondaire"
-                    onPress={() => void repondreFacture(false)}
-                  />
-                </View>
-              </View>
-            </View>
-          ) : null}
-          <Bouton
-            titre="Reçu, facture, WhatsApp…"
-            variante={derniere.facture === null ? 'secondaire' : undefined}
-            onPress={() => router.push({ pathname: '/vente/[id]', params: { id: derniere.id } })}
-          />
-          <Bouton titre="Nouvelle vente" variante="secondaire" onPress={() => setDerniere(null)} />
-        </Carte>
-      ) : null}
-
       {caisse === null ? (
         <Carte>
           <Texte gras>Caisse fermée</Texte>
@@ -438,7 +385,6 @@ export default function Vente() {
           <Bouton titre="Ouvrir la caisse" onPress={() => router.push('/caisse')} />
         </Carte>
       ) : null}
-      <Message texte={message} />
       <ChoixArticles
         boutiqueId={boutiqueId}
         monnaie={monnaie}
@@ -608,47 +554,119 @@ export default function Vente() {
           </>
         ) : (
           <>
-            <TextInput
-              value={rechercheClient}
-              onChangeText={(t) => {
-                setRechercheClient(t);
-                // Client de passage : la saisie sert de nom ou de contact (chiffres) sur
-                // la facture ; ce qu'elle avait rempli dans l'autre champ est effacé.
-                if (/^\+?\d[\d\s().-]*$/.test(t.trim())) {
-                  setContactClient(t);
-                  if (saisieRapide === 'nom') setNomClient('');
-                  setSaisieRapide('contact');
-                } else {
-                  setNomClient(t);
-                  if (saisieRapide === 'contact') setContactClient('');
-                  setSaisieRapide('nom');
-                }
-              }}
-              placeholder="Nom ou téléphone du client"
-              placeholderTextColor={c.texteDiscret}
-              accessibilityLabel="Client : nom ou téléphone"
-              style={saisie}
-            />
-            {clients?.map((k) => (
-              <Pressable
-                key={k.id}
-                accessibilityRole="button"
-                onPress={() => {
-                  setClient(k);
-                  setRechercheClient('');
-                  setSaisieRapide(null);
-                  setNomClient(k.nom);
-                  setContactClient(k.telephone);
-                  setAdresseClient(k.adresse ?? '');
+            <View>
+              <TextInput
+                value={rechercheClient}
+                onFocus={() => setListeClients(true)}
+                onChangeText={(t) => {
+                  setRechercheClient(t);
+                  setListeClients(true);
+                  // Client de passage : la saisie sert de nom ou de contact (chiffres) sur
+                  // la facture ; ce qu'elle avait rempli dans l'autre champ est effacé.
+                  if (/^\+?\d[\d\s().-]*$/.test(t.trim())) {
+                    setContactClient(t);
+                    if (saisieRapide === 'nom') setNomClient('');
+                    setSaisieRapide('contact');
+                  } else {
+                    setNomClient(t);
+                    if (saisieRapide === 'contact') setContactClient('');
+                    setSaisieRapide('nom');
+                  }
                 }}
-                style={[styles.suggestion, { borderColor: c.bordure }]}
+                placeholder="Nom ou téléphone du client"
+                placeholderTextColor={c.texteDiscret}
+                accessibilityLabel="Client : nom ou téléphone"
+                style={[saisie, { paddingRight: 44 }]}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  listeClients ? 'Fermer la liste des clients' : 'Dérouler la liste des clients'
+                }
+                accessibilityState={{ expanded: listeClients }}
+                hitSlop={8}
+                onPress={() => setListeClients((o) => !o)}
+                style={styles.chevronClient}
               >
-                <Ionicons name="person-circle-outline" size={20} color={c.primaire} />
-                <Texte>
-                  {k.nom} · {k.telephone}
-                </Texte>
+                <Ionicons
+                  name={listeClients ? 'chevron-up' : 'chevron-down'}
+                  size={22}
+                  color={c.texteDiscret}
+                />
               </Pressable>
-            ))}
+            </View>
+            {listeClients ? (
+              <View
+                accessibilityRole="menu"
+                style={[
+                  styles.listeClients,
+                  { borderColor: c.bordureSaisie, backgroundColor: c.carte },
+                ]}
+              >
+                <ScrollView
+                  nestedScrollEnabled
+                  keyboardShouldPersistTaps="handled"
+                  style={{ maxHeight: 280 }}
+                >
+                  {clients?.length === 0 ? (
+                    <Text style={{ color: c.texteDiscret, padding: 12, textAlign: 'center' }}>
+                      {rechercheClient.trim()
+                        ? 'Aucun client enregistré à ce nom : client de passage.'
+                        : 'Aucun client enregistré.'}
+                    </Text>
+                  ) : null}
+                  {clients?.map((k) => (
+                    <Pressable
+                      key={k.id}
+                      accessibilityRole="menuitem"
+                      onPress={() => {
+                        setClient(k);
+                        setRechercheClient('');
+                        setListeClients(false);
+                        setSaisieRapide(null);
+                        setNomClient(k.nom);
+                        setContactClient(k.telephone);
+                        setAdresseClient(k.adresse ?? '');
+                      }}
+                      style={({ pressed }) => [
+                        styles.optionClient,
+                        {
+                          borderBottomColor: c.bordure,
+                          backgroundColor: pressed ? c.fondPrimaire : 'transparent',
+                        },
+                      ]}
+                    >
+                      <Ionicons name="person-circle-outline" size={20} color={c.primaire} />
+                      <Text
+                        style={{ color: c.texte, flex: 1, fontWeight: '600' }}
+                        numberOfLines={1}
+                      >
+                        {k.nom}
+                      </Text>
+                      <Text style={{ color: c.texteDiscret }}>{k.telephone}</Text>
+                      {k.type === 'GROSSISTE' ? (
+                        <Text style={{ color: c.primaire, fontSize: 12, fontWeight: '700' }}>
+                          gros
+                        </Text>
+                      ) : null}
+                    </Pressable>
+                  ))}
+                </ScrollView>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setListeClients(false);
+                    router.push('/client/edition');
+                  }}
+                  style={[styles.optionClient, { borderBottomWidth: 0 }]}
+                >
+                  <Ionicons name="person-add-outline" size={20} color={c.primaire} />
+                  <Text style={{ color: c.primaire, fontWeight: '700' }}>
+                    Créer une fiche client
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
           </>
         )}
         <Pressable
@@ -815,6 +833,60 @@ export default function Vente() {
         chargement={envoi}
         desactive={!articles.length}
       />
+      <Message texte={message} />
+      {derniere ? (
+        <Carte>
+          <Message type="succes" texte={`Vente enregistrée · facture ${derniere.numero}`} />
+          {derniere.reprise > 0 ? (
+            <Texte>
+              Reprise de l’ancien téléphone : {formaterMontant(derniere.reprise, monnaie)}
+            </Texte>
+          ) : null}
+          <Texte>Total : {formaterMontant(derniere.total, monnaie)}</Texte>
+          {derniere.creditId ? (
+            <Bouton
+              titre="Contrat et échéancier du crédit"
+              icone="document-text-outline"
+              onPress={() =>
+                router.push({ pathname: '/credit/[id]', params: { id: derniere.creditId! } })
+              }
+            />
+          ) : null}
+          <Message type="info" texte={infoPhotos} />
+          {derniere.rendu > 0 ? (
+            <Texte gras>Monnaie à rendre : {formaterMontant(derniere.rendu, monnaie)}</Texte>
+          ) : null}
+          {derniere.facture === null ? (
+            <View style={[styles.question, { borderColor: c.primaire }]}>
+              <Texte gras>Imprimer une facture pour le client ?</Texte>
+              <Texte discret>Oui : le nom, le contact et l’adresse du client sont demandés.</Texte>
+              <View style={styles.reponses}>
+                <View style={{ flex: 1 }}>
+                  <Bouton
+                    titre="Oui, faire la facture"
+                    icone="document-text"
+                    chargement={factureEnCours}
+                    onPress={() => void repondreFacture(true)}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Bouton
+                    titre="Non"
+                    variante="secondaire"
+                    onPress={() => void repondreFacture(false)}
+                  />
+                </View>
+              </View>
+            </View>
+          ) : null}
+          <Bouton
+            titre="Reçu, facture, WhatsApp…"
+            variante={derniere.facture === null ? 'secondaire' : undefined}
+            onPress={() => router.push({ pathname: '/vente/[id]', params: { id: derniere.id } })}
+          />
+          <Bouton titre="Nouvelle vente" variante="secondaire" onPress={() => setDerniere(null)} />
+        </Carte>
+      ) : null}
     </Ecran>
   );
 }
@@ -831,6 +903,16 @@ const styles = StyleSheet.create({
   total: { fontSize: 24, fontWeight: '800' },
   question: { borderWidth: 2, borderRadius: 12, padding: 12, gap: 8 },
   reponses: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
+  chevronClient: { position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center' },
+  listeClients: { borderWidth: 1.5, borderRadius: 10, overflow: 'hidden' },
+  optionClient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   suggestion: {
     flexDirection: 'row',
     alignItems: 'center',

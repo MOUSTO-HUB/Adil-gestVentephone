@@ -122,29 +122,6 @@ export function AppareilsAutorises({
 
   return (
     <>
-      {code ? (
-        <Carte titre={`Code d’autorisation pour ${code.nom}`} icone="key">
-          <Text selectable style={[styles.code, { color: c.texte, borderColor: c.accent }]}>
-            {code.code}
-          </Text>
-          <Texte>
-            À saisir sur le nouvel appareil, à la connexion, avec l’identifiant et le mot de passe.
-            Valable jusqu’au {dateHeure(code.expireLe)}, une seule fois.
-          </Texte>
-          <Texte discret>
-            {code.remplacer
-              ? 'Les anciens appareils seront retirés dès que le nouveau sera enregistré.'
-              : 'Appareil supplémentaire : les autres restent autorisés.'}
-          </Texte>
-          <Message
-            type="info"
-            texte="Affiché une seule fois : donnez-le par appel ou en main propre, jamais dans un groupe."
-          />
-          <Bouton titre="C’est noté" variante="secondaire" onPress={() => setCode(null)} />
-        </Carte>
-      ) : null}
-      <Message texte={erreur} />
-
       {donnees.utilisateurs.map((u) => {
         const actifs = donnees.appareils.filter((a) => a.titulaireId === u.id && !a.revoqueLe);
         const retires = donnees.appareils.filter((a) => a.titulaireId === u.id && a.revoqueLe);
@@ -245,6 +222,28 @@ export function AppareilsAutorises({
           </Carte>
         );
       })}
+      {code ? (
+        <Carte titre={`Code d’autorisation pour ${code.nom}`} icone="key">
+          <Text selectable style={[styles.code, { color: c.texte, borderColor: c.accent }]}>
+            {code.code}
+          </Text>
+          <Texte>
+            À saisir sur le nouvel appareil, à la connexion, avec l’identifiant et le mot de passe.
+            Valable jusqu’au {dateHeure(code.expireLe)}, une seule fois.
+          </Texte>
+          <Texte discret>
+            {code.remplacer
+              ? 'Les anciens appareils seront retirés dès que le nouveau sera enregistré.'
+              : 'Appareil supplémentaire : les autres restent autorisés.'}
+          </Texte>
+          <Message
+            type="info"
+            texte="Affiché une seule fois : donnez-le par appel ou en main propre, jamais dans un groupe."
+          />
+          <Bouton titre="C’est noté" variante="secondaire" onPress={() => setCode(null)} />
+        </Carte>
+      ) : null}
+      <Message texte={erreur} />
     </>
   );
 }

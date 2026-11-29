@@ -171,8 +171,7 @@ describe('troc sur l’appareil (hors ligne)', () => {
     });
   });
 
-  it('refusé sans pièce d’identité ou pour un IMEI signalé, sans rien écrire', async () => {
-    await expect(vendre(sansPiece, completerImei('35209900000093'))).rejects.toThrow(/pièce/);
+  it('refusé pour un IMEI signalé, sans rien écrire', async () => {
     const vole = completerImei('35209900000094');
     await ecrireEntite(base, 'imeiSignale', 'x', {
       id: 'x',

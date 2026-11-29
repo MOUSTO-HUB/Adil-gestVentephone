@@ -105,7 +105,7 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
   const [prixDetail, setPrixDetail] = useState(texte(p?.prixDetail));
   const [prixGros, setPrixGros] = useState(texte(p?.prixGros));
   const [seuilGros, setSeuilGros] = useState(texte(p?.seuilGros));
-  const [archive, setArchive] = useState(p?.archive ?? false);
+  const [archive, setArchive] = useState(!!p?.archive);
   const [compatibles, setCompatibles] = useState(donnees.compatibles);
   const [scanner, setScanner] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -460,10 +460,10 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
           ) : null}
         </Carte>
       ) : null}
-      <Message texte={erreur} />
       <Bouton titre="Enregistrer" onPress={() => void enregistrerFiche()} chargement={envoi} />
       <Bouton titre="Annuler" variante="secondaire" onPress={() => router.back()} />
       <Scanner visible={scanner} surCode={setCodeBarres} fermer={() => setScanner(false)} />
+      <Message texte={erreur} />
     </Ecran>
   );
 }

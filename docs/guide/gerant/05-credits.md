@@ -35,5 +35,5 @@ tranche, après un délai de grâce) dans **Crédits → Rappels et pénalités*
 ## Accorder un crédit
 
 - Le propriétaire fixe le **plafond** de crédit sur la fiche du client.
-- La fiche doit être complète : téléphone, pièce d'identité, adresse ; garant facultatif.
+- La fiche doit avoir le téléphone et l'adresse ; pièce d'identité et garant facultatifs.
 - Le crédit est refusé si l'encours du client plus le nouveau crédit dépasse son plafond.

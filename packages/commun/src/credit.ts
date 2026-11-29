@@ -79,7 +79,7 @@ export function echeancier(
 export const premiereEcheanceParDefaut = (aujourdhui: string, frequence: FrequenceCredit) =>
   decalerJour(aujourdhui, frequence, 1);
 
-/** Fiche complète exigée pour un crédit : téléphone, pièce d'identité, adresse. */
+/** Fiche exigée pour un crédit : téléphone et adresse (la pièce d'identité est facultative). */
 export function erreurFicheCredit(
   client: {
     nom: string;
@@ -92,7 +92,6 @@ export function erreurFicheCredit(
   if (!client) return 'Crédit : choisissez ou créez la fiche du client.';
   const manque = [
     !client.telephone ? 'téléphone' : null,
-    !client.typePiece || !client.numeroPiece?.trim() ? 'pièce d’identité' : null,
     !client.adresse?.trim() ? 'adresse' : null,
   ].filter(Boolean);
   return manque.length

@@ -237,7 +237,6 @@ export default function DetailVente() {
       {document ? (
         <DocumentsVente document={document} reglages={reglages} venteId={vente.id} />
       ) : null}
-      <Message texte={message?.texte ?? null} type={message?.type} />
       {gestion && vente.statut === 'VALIDEE' && !retours.length && !origine ? (
         <Carte>
           <Champ
@@ -249,6 +248,7 @@ export default function DetailVente() {
           <Bouton titre="Annuler la vente" variante="danger" onPress={() => void annuler()} />
         </Carte>
       ) : null}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

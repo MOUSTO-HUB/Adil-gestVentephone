@@ -68,7 +68,7 @@ function Formulaire({ client, garant }: { client: ClientSync | null; garant: Gar
   const [numeroPiece, setNumeroPiece] = useState(client?.numeroPiece ?? '');
   const [adresse, setAdresse] = useState(client?.adresse ?? '');
   const [plafond, setPlafond] = useState(texte(client?.plafondCredit));
-  const [archive, setArchive] = useState(client?.archive ?? false);
+  const [archive, setArchive] = useState(!!client?.archive);
   const [avecGarant, setAvecGarant] = useState(!!garant);
   const [gNom, setGNom] = useState(garant?.nom ?? '');
   const [gTelephone, setGTelephone] = useState(
@@ -248,9 +248,9 @@ function Formulaire({ client, garant }: { client: ClientSync | null; garant: Gar
           <Texte>{archive ? '☑' : '☐'} Archivé (n’apparaît plus dans la liste)</Texte>
         </Pressable>
       ) : null}
-      <Message texte={erreur} />
       <Bouton titre="Enregistrer" onPress={() => void enregistrerFiche()} chargement={envoi} />
       <Bouton titre="Annuler" variante="secondaire" onPress={() => router.back()} />
+      <Message texte={erreur} />
     </Ecran>
   );
 }

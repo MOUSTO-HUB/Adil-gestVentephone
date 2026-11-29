@@ -205,21 +205,15 @@ describe('Troc (e2e)', () => {
     await app.close();
   });
 
-  it('fiche client avec pièce d’identité obligatoire', async () => {
+  it('fiche client obligatoire pour un troc', async () => {
     const sansClient = await envoyer(
       vendeur,
       'VENTE_ENREGISTRER',
       venteAvecTroc(neufs[0], troc(), null),
     );
     expect(sansClient).toMatchObject({ statut: 'REJETEE', motif: expect.stringMatching(/fiche/) });
-    const sansPiece = await envoyer(
-      vendeur,
-      'VENTE_ENREGISTRER',
-      venteAvecTroc(neufs[0], troc(), clientSansPiece),
-    );
-    expect(sansPiece).toMatchObject({ statut: 'REJETEE', motif: expect.stringMatching(/pièce/) });
-    // Troc refusé : l'article provisoire disparaît de l'appareil.
-    expect(sansPiece.corrections).toEqual(
+    // Troc refusé (sans client) : l'article provisoire disparaît de l'appareil.
+    expect(sansClient.corrections).toEqual(
       expect.arrayContaining([expect.objectContaining({ entite: 'article', donnees: null })]),
     );
   });
@@ -439,5 +433,15 @@ describe('Troc (e2e)', () => {
     });
     expect(body.donnees.grilleReprise).toHaveLength(1);
     expect(body.donnees.imeiSignale).toHaveLength(1);
+  });
+
+  // En dernier : ce troc fait entrer un appareil d'occasion en stock.
+  it('troc accepté sans pièce d’identité (facultative)', async () => {
+    const sansPiece = await envoyer(
+      vendeur,
+      'VENTE_ENREGISTRER',
+      venteAvecTroc(neufs[6], troc(), clientSansPiece),
+    );
+    expect(sansPiece).toMatchObject({ statut: 'APPLIQUEE' });
   });
 });

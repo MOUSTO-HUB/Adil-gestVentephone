@@ -134,7 +134,6 @@ export default function Journal() {
           surChoix={([b]) => b && setBoutiqueId(b)}
         />
       ) : null}
-      <Message texte={message} />
       {!message && entrees.length === 0 ? (
         <Texte discret>Aucune opération sur cette période.</Texte>
       ) : null}
@@ -158,6 +157,7 @@ export default function Journal() {
           onPress={() => void plus()}
         />
       ) : null}
+      <Message texte={message} />
     </Ecran>
   );
 }

@@ -149,7 +149,6 @@ export default function Equipe() {
       {!proprietaire ? (
         <Message type="info" texte="Équipe de vos boutiques (gérée par le propriétaire)." />
       ) : null}
-      <Message texte={message?.texte ?? null} type={message?.type} />
       {acces ? (
         <Carte titre="Accès à transmettre" icone="key">
           <Texte>Identifiant : {acces.identifiant}</Texte>
@@ -285,6 +284,7 @@ export default function Equipe() {
           />
         </Carte>
       ) : null}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

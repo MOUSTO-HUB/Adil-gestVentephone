@@ -226,7 +226,6 @@ export default function Depenses() {
         />
         <Bouton titre="Enregistrer la dépense" chargement={envoi} onPress={() => void ajouter()} />
       </Carte>
-      <Message texte={message?.texte ?? null} type={message?.type} />
 
       <Texte gras>30 derniers jours : {formaterMontant(total, monnaie)}</Texte>
       {depenses.map((d) => (
@@ -262,6 +261,7 @@ export default function Depenses() {
           ) : null}
         </Carte>
       ))}
+      <Message texte={message?.texte ?? null} type={message?.type} />
     </Ecran>
   );
 }

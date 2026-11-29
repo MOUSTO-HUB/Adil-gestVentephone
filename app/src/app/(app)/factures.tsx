@@ -78,7 +78,6 @@ export default function Factures() {
         onChangeText={setRecherche}
         autoCorrect={false}
       />
-      <Message texte={erreur} />
       {factures && visibles.length === 0 ? <Texte discret>Aucune facture.</Texte> : null}
       {visibles.map((f) => (
         <View
@@ -123,6 +122,7 @@ export default function Factures() {
           </View>
         </View>
       ))}
+      <Message texte={erreur} />
     </Ecran>
   );
 }

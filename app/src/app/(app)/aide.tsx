@@ -16,7 +16,7 @@ const VENDEUR: Fiche[] = [
   ['Remise trop forte', 'Le gérant valide avec son identifiant et son code PIN.'],
   [
     'Faire un troc',
-    'Client (pièce d’identité) → Troc → modèle, IMEI (*#06#), état → valeur → à revendre ou à réparer → encaisser la différence.',
+    'Client → Troc → modèle, IMEI (*#06#), état → valeur → à revendre ou à réparer → encaisser la différence.',
   ],
   [
     'Vendre à crédit',

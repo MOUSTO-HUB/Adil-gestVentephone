@@ -126,9 +126,9 @@ describe('saisie du troc', () => {
     expect(schemaVente.safeParse({ ...vente, troc }).success).toBe(true);
   });
 
-  it('fiche client et pièce d’identité obligatoires', () => {
+  it('fiche client obligatoire, pièce d’identité facultative', () => {
     expect(erreurClientTroc(null)).toMatch(/fiche/);
-    expect(erreurClientTroc({ typePiece: 'CNI', numeroPiece: ' ' })).toMatch(/pièce/);
+    expect(erreurClientTroc({ typePiece: null, numeroPiece: null })).toBeNull();
     expect(erreurClientTroc({ typePiece: 'CNI', numeroPiece: 'GN-123' })).toBeNull();
   });
 });

@@ -234,13 +234,13 @@ export default function NouveauTransfert() {
         ))}
       </Carte>
       <Champ libelle="Note (facultatif)" value={note} onChangeText={setNote} />
-      <Message texte={message} />
       <Bouton
         titre={envoi ? 'Envoyer' : 'Envoyer la demande'}
         icone="paper-plane"
         onPress={() => void valider()}
         chargement={envoiEnCours}
       />
+      <Message texte={message} />
     </Ecran>
   );
 }

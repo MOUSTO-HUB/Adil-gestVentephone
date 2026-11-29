@@ -130,13 +130,13 @@ function Formulaire({ vente }: { vente: VenteFacture }) {
       {interdit ? (
         <Message texte="Un vendeur ne modifie que les factures de ses propres ventes." />
       ) : null}
-      <Message texte={erreur} />
       <Bouton
         titre="Enregistrer et imprimer la facture"
         icone="print"
         chargement={envoi}
         onPress={() => void valider()}
       />
+      <Message texte={erreur} />
     </Ecran>
   );
 }

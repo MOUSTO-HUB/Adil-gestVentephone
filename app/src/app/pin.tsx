@@ -93,7 +93,6 @@ export default function Pin() {
           onSubmitEditing={valider}
         />
       ) : null}
-      <Message texte={erreur} />
       <Bouton
         titre={textes.bouton}
         onPress={valider}
@@ -105,6 +104,7 @@ export default function Pin() {
         variante="secondaire"
         onPress={() => void deconnexion()}
       />
+      <Message texte={erreur} />
     </Ecran>
   );
 }

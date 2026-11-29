@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useSegments } from 'expo-router';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -415,6 +415,16 @@ export function Message({
   type?: 'erreur' | 'info' | 'succes';
 }) {
   const c = useCouleurs();
+  const cadre = useRef<View>(null);
+  // Erreur ou confirmation affichée en bas, après le bouton : la page défile jusqu'à elle
+  // (site ; sur téléphone, le bouton est juste au-dessus).
+  useEffect(() => {
+    if (!texte || type === 'info' || Platform.OS !== 'web') return;
+    const noeud = cadre.current as unknown as {
+      scrollIntoView?: (options: { block: string; behavior: string }) => void;
+    } | null;
+    noeud?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  }, [texte, type]);
   if (!texte) return null;
   // Dernier filet : une erreur technique (anglais, code) devient une phrase simple.
   const affiche = type === 'erreur' ? texteClair(texte) : texte;
@@ -426,6 +436,7 @@ export function Message({
         : [c.fondPrimaire, c.primaire, 'information-circle'];
   return (
     <View
+      ref={cadre}
       accessibilityLiveRegion="polite"
       style={[styles.message, { backgroundColor: fond, borderLeftColor: couleur }]}
     >

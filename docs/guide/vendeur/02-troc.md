@@ -7,8 +7,8 @@ paie la différence (comptant, ou à crédit).
 
 ## Ce qu'il faut
 
-- La **fiche du client** avec sa **pièce d'identité** (type et numéro). Sans elle, le
-  troc est refusé. Le bouton **Compléter la fiche client** y mène directement.
+- La **fiche du client** (choisie ou créée). Sa **pièce d'identité** est **facultative**
+  mais conseillée : le bouton **Compléter la fiche client** y mène directement.
 - L'ancien téléphone, allumé si possible, pour lire son IMEI (tapez **\*#06#**).
 
 ## Pas à pas
