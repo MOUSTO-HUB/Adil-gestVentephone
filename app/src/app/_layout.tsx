@@ -1,4 +1,4 @@
-import { Stack, ThemeProvider } from 'expo-router';
+import { Stack, ThemeProvider, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import Pin from './pin';
 /** Chaque écran n'est accessible qu'à la bonne étape de la session. */
 function Navigation() {
   const { statut, boutique, signalerActivite } = useSession();
+  const segments = useSegments();
   const c = useCouleurs();
   if (statut === 'chargement') {
     return (
@@ -22,9 +23,11 @@ function Navigation() {
   }
   // Verrouillée pendant le travail : les écrans restent ouverts (saisie gardée) sous le
   // code PIN, posé par-dessus ; on reprend là où on était.
-  const verrouSurEcran = statut === 'verrouille' && !!boutique;
+  // L'espace concepteur a sa propre session : le verrou des commerçants ne le couvre pas.
+  const verrouSurEcran =
+    statut === 'verrouille' && !!boutique && (segments[0] as string | undefined) !== 'plateforme';
   const pinRequis = statut === 'pin-a-definir' || (statut === 'verrouille' && !boutique);
-  const travail = statut === 'pret' || verrouSurEcran;
+  const travail = statut === 'pret' || (statut === 'verrouille' && !!boutique);
   return (
     <View
       style={{ flex: 1 }}

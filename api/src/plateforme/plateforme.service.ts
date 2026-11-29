@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -29,6 +30,12 @@ import {
   type InfosAppareil,
   type PreuveAppareil,
 } from '../certificats/certificats.service.js';
+import {
+  COMMANDE_MOT_DE_PASSE,
+  estCompteProtege,
+  expirationMotDePasse,
+  motDePasseExpire,
+} from './compte-protege.js';
 import { ComptesConcepteurService } from './comptes.service.js';
 import type { ChargeConcepteur, ConcepteurConnecte } from './concepteur.guard.js';
 
@@ -91,13 +98,22 @@ export class PlateformeService {
     if (!concepteur || !valide || !concepteur.actif || concepteur.supprimeLe) {
       throw new UnauthorizedException('Identifiant ou mot de passe incorrect.');
     }
-    // Appareil autorisé pour ce concepteur (sinon code donné par un autre concepteur).
-    const certificat = await this.certificats.controlerConnexion(
-      { type: 'CONCEPTEUR', id: concepteur.id },
-      appareil.preuve,
-      appareil.codeAppareil,
-      appareil.appareil,
-    );
+    const protege = estCompteProtege(concepteur.identifiant);
+    if (protege && motDePasseExpire(concepteur.motDePasseChangeLe)) {
+      throw new ForbiddenException(
+        `Mot de passe expiré : celui de ce compte se change tous les 6 mois, sur le serveur uniquement (commande ${COMMANDE_MOT_DE_PASSE} dans le dossier de l’API).`,
+      );
+    }
+    // Appareil autorisé pour ce concepteur (sinon code donné par un autre concepteur) ;
+    // compte protégé : l'appareil est accepté après la double authentification.
+    const certificat = protege
+      ? null
+      : await this.certificats.controlerConnexion(
+          { type: 'CONCEPTEUR', id: concepteur.id },
+          appareil.preuve,
+          appareil.codeAppareil,
+          appareil.appareil,
+        );
     if (concepteur.totpActif) {
       if (!code?.trim()) return { doubleAuth: true as const };
       if (!(await this.comptes.verifierCode(concepteur.id, code))) {
@@ -106,6 +122,14 @@ export class PlateformeService {
         );
       }
     }
+    // Compte protégé : cet appareil seul reste connecté, les autres sont retirés.
+    const certificatFinal =
+      certificat ??
+      (await this.certificats.accepterSeulAppareil(
+        { type: 'CONCEPTEUR', id: concepteur.id },
+        appareil.preuve,
+        appareil.appareil,
+      ));
     await this.limiteur.reinitialiser(LIMITES.connexionIdentifiant, `concepteur:${identifiant}`);
     await this.prisma.concepteur.update({
       where: { id: concepteur.id },
@@ -114,14 +138,18 @@ export class PlateformeService {
     const charge: ChargeConcepteur = {
       type: 'concepteur',
       sub: concepteur.id,
-      cert: certificat.id,
+      cert: certificatFinal.id,
     };
     return {
       jeton: await this.jwt.signAsync(charge, { expiresIn: DUREE_SESSION }),
       concepteur: {
         nom: concepteur.nom,
-        doitChangerMotDePasse: concepteur.doitChangerMotDePasse,
+        doitChangerMotDePasse: protege ? false : concepteur.doitChangerMotDePasse,
         doubleAuth: concepteur.totpActif,
+        protege,
+        motDePasseExpireLe: protege
+          ? (expirationMotDePasse(concepteur.motDePasseChangeLe)?.toISOString() ?? null)
+          : null,
       },
     };
   }

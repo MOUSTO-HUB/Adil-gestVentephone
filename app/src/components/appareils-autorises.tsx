@@ -40,6 +40,7 @@ const LIBELLES_ROLES: Record<string, string> = {
 
 const LIBELLES_ORIGINES: Record<string, string> = {
   PREMIER_APPAREIL: 'premier appareil du compte',
+  COMPTE_PROTEGE: 'compte protégé : accepté à la connexion',
   SESSION_EXISTANTE: 'déjà connecté avant la certification',
   CODE: 'autorisé par code',
 };

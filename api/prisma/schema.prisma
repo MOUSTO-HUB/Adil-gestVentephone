@@ -1334,6 +1334,8 @@ model Concepteur {
   modifieLe         DateTime  @updatedAt
   /// Mot de passe provisoire (créé ou réinitialisé par un autre concepteur) : à changer.
   doitChangerMotDePasse Boolean @default(false)
+  /// Compte protégé (adil-groupe) : dernier changement du mot de passe sur le serveur (expire après 6 mois).
+  motDePasseChangeLe DateTime?
   /// Double authentification (application TOTP) : secret chiffré, actif une fois confirmé.
   totpSecret        String?
   totpActif         Boolean   @default(false)

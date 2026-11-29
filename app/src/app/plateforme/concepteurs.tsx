@@ -18,6 +18,8 @@ interface CompteConcepteur {
   derniereConnexion: string | null;
   creeLe: string;
   moi: boolean;
+  /** Compte protégé (adil-groupe) : ni suppression, ni désactivation, ni nouveau mot de passe. */
+  protege?: boolean;
 }
 
 /** Mot de passe provisoire à transmettre : affiché une seule fois. */
@@ -245,9 +247,16 @@ function FicheCompte({
         {compte.doitChangerMotDePasse ? (
           <Etiquette texte="Mot de passe provisoire" couleur={c.alerte} />
         ) : null}
+        {compte.protege ? <Etiquette texte="Compte protégé" couleur={c.primaire} /> : null}
       </View>
       <Texte discret>Dernière connexion : {date(compte.derniereConnexion)}</Texte>
-      {compte.moi ? null : (
+      {compte.protege && !compte.moi ? (
+        <Texte discret>
+          Compte protégé : il ne se supprime pas, ne se désactive pas et son mot de passe se change
+          seulement sur le serveur.
+        </Texte>
+      ) : null}
+      {compte.moi || compte.protege ? null : (
         <>
           <Bouton
             titre="Aider à se reconnecter (nouveau mot de passe)"

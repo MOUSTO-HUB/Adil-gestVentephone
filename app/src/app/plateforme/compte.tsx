@@ -11,6 +11,9 @@ interface MonCompte {
   identifiant: string;
   doubleAuth: boolean;
   doitChangerMotDePasse: boolean;
+  /** Compte protégé : mot de passe changé seulement sur le serveur. */
+  protege?: boolean;
+  motDePasseExpireLe?: string | null;
 }
 
 interface Preparation {
@@ -46,13 +49,34 @@ export default function CompteConcepteur() {
           {compte.doitChangerMotDePasse ? (
             <Message texte="Vous utilisez un mot de passe provisoire : choisissez le vôtre pour continuer." />
           ) : null}
-          <ChangerMotDePasse
-            surSucces={async () => {
-              await majSession({ doitChangerMotDePasse: false });
-              if (compte.doitChangerMotDePasse) router.replace('/plateforme');
-              else charger();
-            }}
-          />
+          {compte.protege ? (
+            <Carte titre="Compte protégé" icone="shield-checkmark">
+              <Texte>
+                Ce compte ne peut être ni supprimé, ni désactivé, ni modifié par un autre
+                concepteur. Son mot de passe (fort, valable 6 mois) se change{' '}
+                <Texte gras>seulement sur le serveur</Texte>, dans le dossier de l’API :
+              </Texte>
+              <Texte gras>node dist/cli/mot-de-passe-protege.js</Texte>
+              {compte.motDePasseExpireLe ? (
+                <Texte discret>
+                  Mot de passe valable jusqu’au{' '}
+                  {new Date(compte.motDePasseExpireLe).toLocaleDateString('fr-FR')}.
+                </Texte>
+              ) : null}
+              <Texte discret>
+                À chaque connexion, l’appareil utilisé est accepté d’office et les autres sont
+                déconnectés.
+              </Texte>
+            </Carte>
+          ) : (
+            <ChangerMotDePasse
+              surSucces={async () => {
+                await majSession({ doitChangerMotDePasse: false });
+                if (compte.doitChangerMotDePasse) router.replace('/plateforme');
+                else charger();
+              }}
+            />
+          )}
           {compte.doitChangerMotDePasse ? null : (
             <DoubleAuth
               active={compte.doubleAuth}

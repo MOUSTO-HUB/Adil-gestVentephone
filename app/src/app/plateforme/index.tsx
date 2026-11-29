@@ -149,6 +149,19 @@ const FILTRES = [
   { valeur: 'SUPPRIME', libelle: 'Retirés' },
 ] as const;
 
+/** Compte protégé : mot de passe à changer sur le serveur, rappel dans les 30 derniers jours. */
+function AvertissementExpiration({ expireLe }: { expireLe: string }) {
+  const [jours] = useState(() =>
+    Math.ceil((new Date(expireLe).getTime() - Date.now()) / (24 * 60 * 60 * 1000)),
+  );
+  if (jours > 30) return null;
+  return (
+    <Message
+      texte={`Le mot de passe de ce compte expire dans ${Math.max(0, jours)} jour(s) (le ${new Date(expireLe).toLocaleDateString('fr-FR')}). Changez-le sur le serveur : node dist/cli/mot-de-passe-protege.js (dossier de l’API). Sans cela, la connexion sera refusée.`}
+    />
+  );
+}
+
 function Commerces() {
   const c = useCouleurs();
   const { session, requete, demandesEnAttente } = usePlateforme();
@@ -185,6 +198,9 @@ function Commerces() {
 
   return (
     <Ecran enHaut large retour={false} titre="Espace concepteur" sousTitre={session?.nom}>
+      {session?.protege && session.motDePasseExpireLe ? (
+        <AvertissementExpiration expireLe={session.motDePasseExpireLe} />
+      ) : null}
       {session && !session.doubleAuth ? (
         <>
           <Message texte="Protégez votre compte : activez la double authentification (code de Google Authenticator à chaque connexion)." />

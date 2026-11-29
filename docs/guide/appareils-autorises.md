@@ -166,3 +166,31 @@ l'a remplacé. Demandez-en un nouveau.
 
 **Qui voit ma clé ?** Personne : elle reste dans votre appareil. Le serveur ne garde que la
 partie publique, qui sert seulement à vérifier.
+
+## 10. Le compte protégé « adil-groupe »
+
+Le compte concepteur **adil-groupe** est celui du propriétaire de la plateforme. Il suit
+des règles à part :
+
+- **Aucun concepteur** ne peut le **supprimer**, le **désactiver** ni lui donner un
+  **nouveau mot de passe** (les boutons n'apparaissent pas ; le serveur refuse).
+- Son mot de passe se change **uniquement sur le serveur**, en SSH, et nulle part dans
+  l'application (**Mon compte** affiche seulement la commande et la date d'expiration).
+- Le mot de passe doit être **fort** : au moins **14 caractères**, avec majuscule,
+  minuscule, chiffre et caractère spécial, sans l'identifiant.
+- Il est **valable 6 mois**. Un mois avant, l'espace concepteur affiche un rappel. Une fois
+  expiré, la connexion est **refusée** jusqu'au changement sur le serveur.
+- À chaque connexion réussie, **l'appareil utilisé est accepté d'office**, sans code
+  d'autorisation, et **tous les autres appareils** du compte sont **déconnectés**.
+
+**Changer le mot de passe** (SSH sur le serveur o2switch) :
+
+```
+cd ~/gestvente/source/api
+source "$(ls -d ~/nodevenv/gestvente/source/api/*/bin/activate | sort -V | tail -n 1)"
+node dist/cli/mot-de-passe-protege.js
+```
+
+La commande demande le nouveau mot de passe **deux fois** (rien ne s'affiche pendant la
+frappe, une étoile par caractère) et refuse un mot de passe trop faible. Si le compte
+n'existe pas encore, elle le crée (elle demande alors le nom affiché).

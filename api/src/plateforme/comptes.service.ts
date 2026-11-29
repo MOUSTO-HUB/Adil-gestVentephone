@@ -13,6 +13,18 @@ import QRCode from 'qrcode';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ConcepteurConnecte } from './concepteur.guard.js';
 import {
+  COMMANDE_MOT_DE_PASSE,
+  estCompteProtege,
+  expirationMotDePasse,
+  identifiantProtege,
+} from './compte-protege.js';
+
+/** Refus pour le compte protégé : il se gère seulement sur le serveur. */
+const refusProtege = (action: string) =>
+  new ForbiddenException(
+    `Le compte « ${identifiantProtege()} » est protégé : ${action}. Son mot de passe se change seulement sur le serveur (commande ${COMMANDE_MOT_DE_PASSE}).`,
+  );
+import {
   adresseOtpauth,
   chiffrerSecret,
   dechiffrerSecret,
@@ -89,6 +101,7 @@ export class ComptesConcepteurService {
       derniereConnexion: c.derniereConnexion,
       creeLe: c.creeLe,
       moi: c.id === moi.id,
+      protege: estCompteProtege(c.identifiant),
     }));
   }
 
@@ -128,7 +141,9 @@ export class ComptesConcepteurService {
   }
 
   async changerActivation(moi: ConcepteurConnecte, id: string, actif: boolean) {
-    await this.autre(moi, id);
+    const c = await this.autre(moi, id);
+    if (!actif && estCompteProtege(c.identifiant))
+      throw refusProtege('il ne peut pas être désactivé');
     if (!actif) await this.garderUnActif(id);
     await this.prisma.concepteur.update({ where: { id }, data: { actif } });
   }
@@ -136,6 +151,8 @@ export class ComptesConcepteurService {
   /** Aide à un autre concepteur : mot de passe provisoire, et double authentification retirée si demandé. */
   async recuperation(moi: ConcepteurConnecte, id: string, retirerDoubleAuth: boolean) {
     const c = await this.autre(moi, id);
+    if (estCompteProtege(c.identifiant))
+      throw refusProtege('aucun autre concepteur ne change son mot de passe');
     const motDePasse = motDePasseProvisoire();
     await this.prisma.concepteur.update({
       where: { id },
@@ -151,6 +168,7 @@ export class ComptesConcepteurService {
   /** Suppression du compte seul : il ne se connecte plus, ses traces et ses créations restent. */
   async supprimer(moi: ConcepteurConnecte, id: string) {
     const c = await this.autre(moi, id);
+    if (estCompteProtege(c.identifiant)) throw refusProtege('il ne peut pas être supprimé');
     await this.garderUnActif(id);
     await this.prisma.concepteur.update({
       where: { id },
@@ -171,11 +189,17 @@ export class ComptesConcepteurService {
       identifiant: c.identifiant,
       doubleAuth: c.totpActif,
       doitChangerMotDePasse: c.doitChangerMotDePasse,
+      protege: estCompteProtege(c.identifiant),
+      motDePasseExpireLe: estCompteProtege(c.identifiant)
+        ? (expirationMotDePasse(c.motDePasseChangeLe)?.toISOString() ?? null)
+        : null,
     };
   }
 
   async changerMotDePasse(moi: ConcepteurConnecte, actuel: string, nouveau: string) {
     const c = await this.prisma.concepteur.findUniqueOrThrow({ where: { id: moi.id } });
+    if (estCompteProtege(c.identifiant))
+      throw refusProtege('son mot de passe ne se change pas depuis l’application');
     if (!(await verify(c.motDePasseHash, actuel)))
       throw new UnauthorizedException('Mot de passe actuel incorrect.');
     const refus = refusMotDePasse(nouveau);

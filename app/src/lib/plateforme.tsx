@@ -26,6 +26,10 @@ interface SessionConcepteur {
   doitChangerMotDePasse?: boolean;
   /** Double authentification par application active sur ce compte. */
   doubleAuth?: boolean;
+  /** Compte protégé (adil-groupe) : mot de passe changé seulement sur le serveur. */
+  protege?: boolean;
+  /** Compte protégé : fin de validité du mot de passe (ISO). */
+  motDePasseExpireLe?: string | null;
 }
 
 /** Réponse de connexion : session, ou code de l'application d'authentification demandé. */
@@ -33,7 +37,13 @@ type ReponseConnexion =
   | { doubleAuth: true }
   | {
       jeton: string;
-      concepteur: { nom: string; doitChangerMotDePasse?: boolean; doubleAuth?: boolean };
+      concepteur: {
+        nom: string;
+        doitChangerMotDePasse?: boolean;
+        doubleAuth?: boolean;
+        protege?: boolean;
+        motDePasseExpireLe?: string | null;
+      };
     };
 
 interface ValeurPlateforme {
@@ -116,6 +126,8 @@ export function FournisseurPlateforme({ children }: { children: ReactNode }) {
           nom: r.concepteur.nom,
           doitChangerMotDePasse: !!r.concepteur.doitChangerMotDePasse,
           doubleAuth: !!r.concepteur.doubleAuth,
+          protege: !!r.concepteur.protege,
+          motDePasseExpireLe: r.concepteur.motDePasseExpireLe ?? null,
         };
         await ecrire(CLE, nouvelle);
         setSession(nouvelle);

@@ -134,6 +134,33 @@ export class CertificatsService {
     );
   }
 
+  /**
+   * Compte protégé : l'appareil qui vient de se connecter (bon mot de passe) est accepté
+   * d'office, sans code ; tous les autres appareils du compte sont retirés (déconnectés).
+   */
+  async accepterSeulAppareil(
+    titulaire: Titulaire,
+    preuve: PreuveAppareil | undefined,
+    appareil: InfosAppareil,
+  ): Promise<CertificatAppareil> {
+    const { cle, empreinte } = await this.verifierPreuve(preuve);
+    const existant = await this.prisma.certificatAppareil.findFirst({
+      where: { empreinte, ...champTitulaire(titulaire), revoqueLe: null },
+    });
+    const certificat = existant
+      ? await this.prisma.certificatAppareil.update({
+          where: { id: existant.id },
+          data: { dernierUsage: new Date() },
+        })
+      : await this.enregistrer(titulaire, cle, empreinte, appareil, 'COMPTE_PROTEGE', null);
+    const autres = await this.prisma.certificatAppareil.findMany({
+      where: { ...champTitulaire(titulaire), revoqueLe: null, id: { not: certificat.id } },
+      select: { id: true },
+    });
+    for (const a of autres) await this.revoquer(a.id, 'Connexion sur un autre appareil');
+    return certificat;
+  }
+
   /** Code d'autorisation : à usage unique, du bon compte, pas expiré. */
   private async utiliserCode(
     titulaire: Titulaire,
@@ -187,7 +214,7 @@ export class CertificatsService {
     cle: ClePublique,
     empreinte: string,
     appareil: InfosAppareil,
-    origine: 'PREMIER_APPAREIL' | 'SESSION_EXISTANTE' | 'CODE',
+    origine: 'PREMIER_APPAREIL' | 'SESSION_EXISTANTE' | 'CODE' | 'COMPTE_PROTEGE',
     autorisePar: string | null,
   ): Promise<CertificatAppareil> {
     const donnees = {
