@@ -194,3 +194,15 @@ node dist/cli/mot-de-passe-protege.js
 La commande demande le nouveau mot de passe **deux fois** (rien ne s'affiche pendant la
 frappe, une étoile par caractère) et refuse un mot de passe trop faible. Si le compte
 n'existe pas encore, elle le crée (elle demande alors le nom affiché).
+
+**Téléphone de la double authentification perdu.** Aucun concepteur ne peut la retirer de
+ce compte : seule la commande du serveur le peut. Avec les deux premières lignes ci-dessus
+(`cd` et `source`), lancez :
+
+```
+node dist/cli/mot-de-passe-protege.js --retirer-double-auth
+```
+
+Tapez **RETIRER** pour confirmer. Le mot de passe ne change pas. Connectez-vous avec le mot
+de passe seul, puis réactivez aussitôt la double authentification (**Mon compte** →
+**Activer la double authentification**) avec le nouveau téléphone.

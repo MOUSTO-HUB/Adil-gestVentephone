@@ -7,6 +7,10 @@
  *   node dist/cli/mot-de-passe-protege.js
  *
  * Le mot de passe est tapé deux fois, sans s'afficher.
+ *
+ * Téléphone de la double authentification perdu :
+ *
+ *   node dist/cli/mot-de-passe-protege.js --retirer-double-auth
  */
 import { existsSync } from 'node:fs';
 import { stdin, stdout } from 'node:process';
@@ -90,7 +94,35 @@ function saisir(intitule: string, cache: boolean): Promise<string> {
   });
 }
 
+/**
+ * Téléphone perdu : retire la double authentification du compte protégé (aucun autre
+ * concepteur ne peut le faire). Le mot de passe ne change pas.
+ */
+async function retirerDoubleAuth() {
+  const identifiant = identifiantProtege();
+  console.log(`\nDouble authentification du compte protégé « ${identifiant} ».\n`);
+  const compte = await prisma.concepteur.findUnique({ where: { identifiant } });
+  if (!compte) throw new Error(`Le compte « ${identifiant} » n’existe pas.`);
+  if (!compte.totpActif && !compte.totpSecret) {
+    console.log('La double authentification n’est pas active sur ce compte : rien à faire.\n');
+    return;
+  }
+  const reponse = await saisir('Tapez RETIRER pour confirmer : ', false);
+  if (reponse.trim().toUpperCase() !== 'RETIRER') {
+    console.log('\nAnnulé : la double authentification reste active.\n');
+    return;
+  }
+  await prisma.concepteur.update({
+    where: { id: compte.id },
+    data: { totpActif: false, totpSecret: null, totpDernierPas: null },
+  });
+  console.log(`\nDouble authentification retirée du compte « ${identifiant} ».`);
+  console.log('Connectez-vous avec le mot de passe seul, puis réactivez-la aussitôt :');
+  console.log('Mon compte › Activer la double authentification (avec le nouveau téléphone).\n');
+}
+
 async function principal() {
+  if (process.argv.includes('--retirer-double-auth')) return retirerDoubleAuth();
   console.log(`\nMot de passe du compte protégé « ${identifiantProtege()} ».`);
   console.log(
     `Règles : au moins ${LONGUEUR_MIN_MOT_DE_PASSE_FORT} caractères, majuscule, minuscule, chiffre et caractère spécial ;`,
