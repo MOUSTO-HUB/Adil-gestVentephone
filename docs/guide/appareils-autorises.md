@@ -203,6 +203,9 @@ ce compte : seule la commande du serveur le peut. Avec les deux premières ligne
 node dist/cli/mot-de-passe-protege.js --retirer-double-auth
 ```
 
-Tapez **RETIRER** pour confirmer. Le mot de passe ne change pas. Connectez-vous avec le mot
+Tapez **RETIRER** pour confirmer. Le mot de passe ne change pas. Le pas à pas complet
+(connexion SSH, messages d'erreur, réactivation) est dans le guide
+[Compte « adil-groupe » : retirer la double authentification](compte-protege-double-auth.md)
+(PDF séparé `Compte-adil-groupe-double-authentification.pdf`). Connectez-vous avec le mot
 de passe seul, puis réactivez aussitôt la double authentification (**Mon compte** →
 **Activer la double authentification**) avec le nouveau téléphone.

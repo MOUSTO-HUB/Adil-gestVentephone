@@ -48,6 +48,11 @@ const DOCUMENTS = [
     fichiers: ['appareils-autorises.md'],
   },
   {
+    nom: 'Compte-adil-groupe-double-authentification.pdf',
+    titre: 'Compte « adil-groupe » : retirer la double authentification',
+    fichiers: ['compte-protege-double-auth.md'],
+  },
+  {
     nom: 'Formation-vendeurs.pdf',
     titre: 'Formation des vendeurs',
     fichiers: ['formation-vendeurs.md'],
@@ -79,7 +84,7 @@ function enLigne(texte, fichier) {
     .replace(/\\\*/g, '*');
 }
 
-/** Markdown simple (titres, paragraphes, listes, citations, tableaux, images) → HTML. */
+/** Markdown simple (titres, paragraphes, listes, citations, tableaux, images, blocs de code) → HTML. */
 function versHtml(markdown, fichier) {
   const lignes = markdown.replace(/\r/g, '').split('\n');
   const html = [];
@@ -92,7 +97,15 @@ function versHtml(markdown, fichier) {
   while (i < lignes.length) {
     const l = lignes[i];
     const titre = /^(#{1,4})\s+(.*)$/.exec(l);
-    if (titre) {
+    if (/^\s*```/.test(l)) {
+      // Bloc de code (commandes) : recopié tel quel, ligne par ligne.
+      vider();
+      const bloc = [];
+      i++;
+      while (i < lignes.length && !/^\s*```/.test(lignes[i])) bloc.push(lignes[i++]);
+      i++;
+      html.push(`<pre>${echapper(bloc.join('\n'))}</pre>`);
+    } else if (titre) {
       vider();
       const n = titre[1].length;
       html.push(`<h${n}>${enLigne(titre[2], fichier)}</h${n}>`);
@@ -183,6 +196,7 @@ th { background: #e8eaf6; }
 table.captures, table.captures th, table.captures td { border: none; text-align: center; background: none; }
 blockquote { margin: 8px 0; padding: 6px 12px; background: #fef3c7; border-left: 4px solid #f59e0b; }
 code { background: #f3f4f8; padding: 1px 4px; border-radius: 4px; }
+pre { background: #1e2235; color: #f3f4f8; padding: 8px 12px; border-radius: 6px; font-family: Consolas, 'Courier New', monospace; font-size: 9.5pt; white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
 li.case { list-style: none; margin-left: -18px; }
 a { color: #3949ab; text-decoration: none; }
 .couverture { text-align: center; padding-top: 70mm; break-after: page; }

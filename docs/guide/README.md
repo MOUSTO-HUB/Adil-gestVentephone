@@ -41,7 +41,9 @@ boutique et nouveau mot de passe du propriétaire se font depuis la fiche du com
 - **Compte protégé « adil-groupe »** : jamais supprimé ni modifié par un autre concepteur ;
   mot de passe fort, valable 6 mois, changé seulement sur le serveur ; l'appareil qui se
   connecte est accepté d'office et les autres sont déconnectés. Voir
-  [Appareils autorisés, § 10](appareils-autorises.md#10-le-compte-protégé-adil-groupe).
+  [Appareils autorisés, § 10](appareils-autorises.md#10-le-compte-protégé-adil-groupe) ;
+  téléphone de la double authentification perdu :
+  [guide pas à pas](compte-protege-double-auth.md).
 - **Appareils autorisés** : chaque ordinateur, téléphone ou tablette doit être autorisé.
   Fiche du commerce → **Appareils autorisés** (code pour le nouvel appareil d'un commerçant
   ou d'un employé, retrait de l'ancien) ; **Comptes** → **Appareils autorisés des
