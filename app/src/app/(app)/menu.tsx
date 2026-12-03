@@ -222,11 +222,12 @@ export default function Menu() {
       <Grille>
         <GrandeTuile
           petite
-          titre="Aide"
-          icone="help-buoy"
+          titre="Guide d’utilisation"
+          icone="book"
           couleur={c.accent}
-          onPress={aller('/aide')}
+          onPress={aller('/guide')}
         />
+        <GrandeTuile petite titre="Aide-mémoire" icone="help-buoy" onPress={aller('/aide')} />
         <GrandeTuile petite titre="Imprimante" icone="print" onPress={aller('/imprimante')} />
         <GrandeTuile
           petite

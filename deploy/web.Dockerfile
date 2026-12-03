@@ -11,9 +11,13 @@ COPY app/package.json app/
 COPY packages/commun packages/commun
 RUN pnpm install --frozen-lockfile --filter "@gestvente/app..."
 COPY app app
+# Guide d'utilisation intégré : fiches de docs/guide (texte et captures).
+COPY scripts/guide-app.mjs scripts/
+COPY docs/guide docs/guide
 # Même origine que le site : l'API est servie sous /api par Caddy.
 ENV EXPO_PUBLIC_API_URL=/api
-RUN pnpm --filter @gestvente/commun build \
+RUN node scripts/guide-app.mjs \
+  && pnpm --filter @gestvente/commun build \
   && cd app && CI=1 npx expo export --platform web --output-dir dist-web \
   && node scripts/sans-dossiers-caches.cjs dist-web \
   && node scripts/hors-ligne.cjs dist-web

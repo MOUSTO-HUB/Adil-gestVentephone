@@ -1,6 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
-  CODES_MONNAIES,
   FORMULES_ABONNEMENT,
   type FormuleAbonnement,
   formaterMontant,
@@ -15,6 +14,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Choix } from '@/components/choix';
+import { ChoixMonnaie } from '@/components/choix-monnaie';
 import { BadgeAbonnement, BadgeStatut, dateCourte } from '@/components/plateforme';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';
 import { messageErreur, type Options } from '@/lib/api';
@@ -495,11 +495,10 @@ export default function FicheCommercant() {
           {libelleMonnaie(commerce.monnaie)}. Les montants restent des nombres entiers. L’abonnement
           à la plateforme reste en GNF.
         </Texte>
-        <Choix
+        <ChoixMonnaie
           libelle="Changer la monnaie"
-          options={CODES_MONNAIES.map((m) => ({ id: m, nom: libelleMonnaie(m) }))}
-          valeurs={[commerce.monnaie]}
-          surChoix={([m]) => m && void changerMonnaie(m)}
+          valeur={commerce.monnaie}
+          surChoix={(m) => void changerMonnaie(m)}
         />
       </Carte>
 

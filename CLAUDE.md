@@ -4,7 +4,7 @@ Application de gestion de vente de téléphones et d'accessoires : catalogue, st
 
 Spécifications : `docs/CAHIER_DES_CHARGES.md` · Étapes et prompts de développement : `docs/PROMPTS.md`.
 
-Guide utilisateur : `docs/guide/` (une fiche par tâche et par rôle, formation des vendeurs, aide-mémoire ; captures dans `docs/guide/images`, au format téléphone). Après une modification d'écran, mettre à jour la fiche concernée et régénérer les PDF : `node scripts/guide-pdf.mjs` (Edge ou Chrome sans fenêtre, `NAVIGATEUR=` sinon). Aide rapide dans l'application : écran `aide`.
+Guide utilisateur : `docs/guide/` (une fiche par tâche et par rôle, formation des vendeurs, aide-mémoire ; captures dans `docs/guide/images`, au format téléphone). **Chaque évolution visible met à jour la fiche concernée de `docs/guide`, puis `pnpm guide`** (= `node scripts/guide-app.mjs` : guide intégré à l'application, et `node scripts/guide-pdf.mjs` : PDF ; Edge ou Chrome sans fenêtre, `NAVIGATEUR=` sinon). Guide intégré : écrans `(app)/guide` et `(app)/guide/[id]` (Menu → Guide d'utilisation ; fiches par rôle, recherche), texte dans `app/src/lib/guide/pages.generated.ts` (généré, validé, hors Prettier ; liste des fiches dans `scripts/guide-app.mjs`), captures copiées dans `app/public/guide/images` (non versionné, recopié à chaque construction du site ; hors du téléchargement hors ligne d'avance) ; la CI échoue si le texte généré est en retard (`--verifier`). Rendu : `components/guide-markdown.tsx`. Aide-mémoire rapide : écran `aide`.
 
 ## Stack
 

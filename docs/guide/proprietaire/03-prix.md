@@ -21,8 +21,18 @@ saisir son prix de vente avant de l'ajouter au tableau.
 
 ## Monnaie du commerce
 
-Prix, ventes, factures, reçus et messages sont dans la **monnaie du commerce** : **franc
-guinéen (GNF)**, **franc CFA (FCFA)**, **dollar américain ($)** ou **euro (€)**. Elle est
+Prix, ventes, factures, reçus et messages sont dans la **monnaie du commerce**, choisie
+parmi les monnaies africaines, celles d'**Afrique de l'Ouest** en tête :
+
+| Région                       | Monnaies                                                                                                                                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Afrique de l'Ouest           | Franc guinéen (GNF), franc CFA UEMOA (FCFA : Sénégal, Côte d'Ivoire, Mali, Burkina Faso, Niger, Togo, Bénin, Guinée-Bissau), naira (₦), cedi (GH₵), leone, dollar libérien, dalasi, escudo, ouguiya |
+| Afrique centrale             | Franc CFA CEMAC (FCFA : Cameroun, Gabon, Congo, Tchad…), franc congolais, franc rwandais, franc burundais                                                                                           |
+| Afrique du Nord              | Dirham marocain, dinar algérien, dinar tunisien, livre égyptienne                                                                                                                                   |
+| Afrique de l'Est et australe | Shillings kényan, tanzanien, ougandais, birr, ariary, franc comorien, rand                                                                                                                          |
+| International                | Dollar américain ($), euro (€)                                                                                                                                                                      |
+
+Elle est
 choisie par le service GestVente à l'ouverture du commerce, et changée par lui sur
 demande. Les montants sont toujours des **nombres entiers** (pas de centimes). Après un
 changement de monnaie, les prix déjà saisis **ne sont pas convertis** : vérifiez-les.

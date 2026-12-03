@@ -39,9 +39,10 @@ boutique et nouveau mot de passe du propriétaire se font depuis la fiche du com
 - **Contact affiché aux commerçants** (même écran) : nom, téléphone, WhatsApp et e-mail
   montrés sur l'écran « Mot de passe oublié » pour vous joindre directement.
 - **Monnaie du commerce** : à la création (**Nouveau commerçant** → **Monnaie des prix et
-  des ventes**) ou sur la fiche du commerce (carte **Monnaie du commerce**) : franc guinéen
-  (GNF), franc CFA (FCFA), dollar ($) ou euro (€). Les prix déjà saisis ne sont pas
-  convertis. L'abonnement à la plateforme reste en GNF.
+  des ventes**) ou sur la fiche du commerce (carte **Monnaie du commerce**) : monnaies
+  africaines, celles d'Afrique de l'Ouest en tête (franc guinéen, franc CFA UEMOA, naira,
+  cedi…), puis Afrique centrale, du Nord, de l'Est et australe, dollar et euro. Les prix
+  déjà saisis ne sont pas convertis. L'abonnement à la plateforme reste en GNF.
 - **Catalogue de base** : installé **sans prix ni stock** ; le commerçant saisit ses prix
   et quantités (voir [Fixer les prix](proprietaire/03-prix.md)).
 - **Compte protégé « adil-groupe »** : jamais supprimé ni modifié par un autre concepteur ;
@@ -88,6 +89,13 @@ boutique et nouveau mot de passe du propriétaire se font depuis la fiche du com
 
 - [Formation des vendeurs (1 heure, avec exercices)](formation-vendeurs.md)
 - [Aide-mémoire à afficher en boutique](aide-memoire.md)
+
+## Le guide dans l'application
+
+Ce guide est aussi **dans l'application** : **Menu** → **Guide d'utilisation**. Chacun y
+voit les fiches de son rôle, avec une **recherche** (« troc », « prix », « imprimante »…).
+Le texte se lit même sans Internet ; les captures s'affichent une fois chargées en ligne.
+Il est mis à jour à chaque nouvelle version de l'application.
 
 ## Avant de commencer
 

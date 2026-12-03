@@ -1,10 +1,5 @@
-import {
-  CODES_MONNAIES,
-  type CodeMonnaie,
-  libelleMonnaie,
-  normaliserTelephone,
-} from '@gestvente/commun';
-import { Choix } from '@/components/choix';
+import { type CodeMonnaie, libelleMonnaie, normaliserTelephone } from '@gestvente/commun';
+import { ChoixMonnaie } from '@/components/choix-monnaie';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';
@@ -115,11 +110,10 @@ export default function NouveauCommercant() {
           keyboardType="phone-pad"
           placeholder="620 00 00 00"
         />
-        <Choix
+        <ChoixMonnaie
           libelle="Monnaie des prix et des ventes"
-          options={CODES_MONNAIES.map((m) => ({ id: m, nom: libelleMonnaie(m) }))}
-          valeurs={[monnaie]}
-          surChoix={([m]) => m && setMonnaie(m as CodeMonnaie)}
+          valeur={monnaie}
+          surChoix={(m) => setMonnaie(m as CodeMonnaie)}
         />
         <Champ
           libelle="Abonnement payé jusqu’au (facultatif)"

@@ -47,6 +47,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Code partagé
         run: pnpm --filter @gestvente/commun build
+      - name: Guide de l'application à jour avec docs/guide
+        run: node scripts/guide-app.mjs --verifier
       - name: Lint
         run: pnpm lint
       - name: Types
@@ -66,7 +68,7 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: /api
           CI: 1
-        run: npx expo export --platform web --output-dir dist-web
+        run: node ../scripts/guide-app.mjs && npx expo export --platform web --output-dir dist-web
 
   images:
     name: Images Docker

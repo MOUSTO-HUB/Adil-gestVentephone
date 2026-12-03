@@ -8,6 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "guide": "node scripts/guide-app.mjs && node scripts/guide-pdf.mjs",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @gestvente/api db:migrate",

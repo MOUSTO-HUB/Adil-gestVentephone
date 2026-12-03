@@ -106,13 +106,17 @@ class NouveauCommerceDto {
     description: 'Monnaie des prix et des ventes (GNF par défaut).',
   })
   @IsOptional()
-  @IsIn(CODES_MONNAIES, { message: 'Monnaie : GNF, XOF (franc CFA), USD ou EUR.' })
+  @IsIn(CODES_MONNAIES, {
+    message: 'Monnaie inconnue : choisissez-la dans la liste (code ISO, ex. XOF, NGN, GHS).',
+  })
   monnaie?: CodeMonnaie;
 }
 
 class MonnaieDto {
   @ApiProperty({ enum: CODES_MONNAIES, example: 'XOF' })
-  @IsIn(CODES_MONNAIES, { message: 'Monnaie : GNF, XOF (franc CFA), USD ou EUR.' })
+  @IsIn(CODES_MONNAIES, {
+    message: 'Monnaie inconnue : choisissez-la dans la liste (code ISO, ex. XOF, NGN, GHS).',
+  })
   monnaie: CodeMonnaie;
 }
 

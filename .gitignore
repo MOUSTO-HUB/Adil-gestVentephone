@@ -36,3 +36,4 @@ app/expo-env.d.ts
 
 # Export web de production
 app/dist-web/
+app/public/guide/

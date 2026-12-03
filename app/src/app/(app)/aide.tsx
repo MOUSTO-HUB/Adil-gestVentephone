@@ -1,6 +1,7 @@
 import { peutGererSessions } from '@gestvente/commun';
 import { StyleSheet, View } from 'react-native';
-import { Carte, Ecran, Message, Texte } from '@/components/ui';
+import { router } from 'expo-router';
+import { Bouton, Carte, Ecran, Texte } from '@/components/ui';
 import { useSession } from '@/lib/session';
 import { useCouleurs } from '@/lib/theme';
 
@@ -70,14 +71,15 @@ export default function Aide() {
   );
 
   return (
-    <Ecran titre="Aide" sousTitre="Je veux… je fais…" enHaut>
+    <Ecran titre="Aide-mémoire" sousTitre="Je veux… je fais…" enHaut>
+      <Bouton
+        titre="Guide d’utilisation complet (pas à pas, illustré)"
+        icone="book"
+        onPress={() => router.push('/guide')}
+      />
       {liste('Vendre au quotidien', VENDEUR)}
       {gestion ? liste('Gérer la boutique', GERANT) : null}
       {profil.role === 'PROPRIETAIRE' ? liste('Diriger le commerce', PROPRIETAIRE) : null}
-      <Message
-        type="info"
-        texte="Le guide complet illustré (une fiche par tâche) et le support de formation sont fournis par le propriétaire en PDF."
-      />
       <Texte discret>
         Jamais : partager son mot de passe ou son code PIN, reprendre un téléphone dont l’IMEI est
         signalé, se déconnecter avec des opérations en attente.

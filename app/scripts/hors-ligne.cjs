@@ -20,7 +20,8 @@ if (!fs.existsSync(sw)) {
 }
 
 /** Fichiers propres à chaque publication ou au serveur : jamais mis en cache. */
-const EXCLUS = /^(sw\.js|metadata\.json|version\.json|version-source\.txt|\.htaccess)$|\.map$/;
+const EXCLUS =
+  /^(sw\.js|metadata\.json|version\.json|version-source\.txt|\.htaccess)$|\.map$|^guide\//;
 
 function fichiers(dossier, trouves = []) {
   for (const entree of fs.readdirSync(dossier, { withFileTypes: true })) {

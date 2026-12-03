@@ -1,4 +1,10 @@
-import { CODES_MONNAIES, formaterMontant, libelleMonnaie, schemaMontant } from './monnaie.js';
+import {
+  CODES_MONNAIES,
+  formaterMontant,
+  libelleMonnaie,
+  monnaiesParRegion,
+  schemaMontant,
+} from './monnaie.js';
 
 describe('formaterMontant', () => {
   it('sépare les milliers et ajoute la monnaie par défaut', () => {
@@ -14,8 +20,27 @@ describe('formaterMontant', () => {
     expect(formaterMontant(25000, 'XOF')).toBe('25 000 FCFA');
     expect(formaterMontant(1250, 'USD')).toBe('1 250 $');
     expect(formaterMontant(980, 'EUR')).toBe('980 €');
-    expect(libelleMonnaie('XOF')).toBe('Franc CFA (FCFA)');
-    expect(CODES_MONNAIES).toEqual(['GNF', 'XOF', 'USD', 'EUR']);
+    expect(formaterMontant(15000, 'NGN')).toBe('15 000 ₦');
+    expect(libelleMonnaie('XOF')).toBe('Franc CFA UEMOA (FCFA)');
+    expect(libelleMonnaie('XAF')).toBe('Franc CFA CEMAC (FCFA)');
+  });
+
+  it('propose d’abord les monnaies d’Afrique de l’Ouest, puis le reste de l’Afrique', () => {
+    expect(CODES_MONNAIES.slice(0, 9)).toEqual([
+      'GNF',
+      'XOF',
+      'NGN',
+      'GHS',
+      'SLE',
+      'LRD',
+      'GMD',
+      'CVE',
+      'MRU',
+    ]);
+    const regions = monnaiesParRegion();
+    expect(regions[0].region).toBe('Afrique de l’Ouest');
+    expect(regions.at(-1)?.codes).toEqual(['USD', 'EUR']);
+    expect(regions.flatMap((r) => r.codes)).toHaveLength(CODES_MONNAIES.length);
   });
 
   it('refuse un montant non entier', () => {

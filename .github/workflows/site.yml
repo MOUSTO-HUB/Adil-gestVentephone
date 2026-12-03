@@ -45,6 +45,8 @@ jobs:
         run: pnpm install --frozen-lockfile --filter "@gestvente/app..."
       - name: Code partagé
         run: pnpm --filter @gestvente/commun build
+      - name: Guide d'utilisation intégré (depuis docs/guide)
+        run: node scripts/guide-app.mjs
       - name: Export web
         working-directory: app
         env:
