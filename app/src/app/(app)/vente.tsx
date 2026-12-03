@@ -185,6 +185,11 @@ export default function Vente() {
   const encaisser = async () => {
     setMessage(null);
     if (!articles.length) return setMessage('Le panier est vide.');
+    const sansPrix = calcul.lignes.find((l) => l.prixUnitaire <= 0);
+    if (sansPrix)
+      return setMessage(
+        `« ${sansPrix.nom} » n’a pas de prix : saisissez son prix unitaire dans le tableau.`,
+      );
     if (!caisse) return setMessage('Ouvrez votre caisse avant d’encaisser.');
     if (Number.isNaN(montantRemise)) return setMessage('Remise : nombre entier attendu.');
     if (calcul.remise > calcul.sousTotal)

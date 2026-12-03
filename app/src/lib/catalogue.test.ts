@@ -4,7 +4,7 @@ import { completerRecherche, ecrireEntite } from './base/depot';
 import { migrer } from './base/migrations';
 import type { BaseSql } from './base/sql';
 import { baseEnMemoire } from './base/sql-node.test-utils';
-import { rechercherProduits, trouverParCode } from './catalogue';
+import { nombreSansPrix, rechercherProduits, trouverParCode } from './catalogue';
 import { enregistrerOperation, ErreurOperation } from './sync/operations-locales';
 
 const BOUTIQUE = '11111111-1111-4111-8111-111111111111';
@@ -105,6 +105,26 @@ describe('recherche locale', () => {
       'Câble USB-C 1 m',
       'Samsung Galaxy A15',
     ]);
+  });
+
+  it('repère les produits sans prix (catalogue de base pas encore complété)', async () => {
+    const b = await nouvelleBase();
+    const sansPrix = produit({ nom: 'Tecno Spark 20', prixDetail: 0, prixGros: 0, prixAchat: 0 });
+    const prixBoutique = produit({ nom: 'Coque A15', prixDetail: 0 });
+    for (const p of [cable, sansPrix, prixBoutique]) await ecrireEntite(b, 'produit', p.id, p);
+    // Prix propre à la boutique : le produit a un prix ici.
+    await ecrireEntite(b, 'prixBoutique', 'pb2', {
+      id: 'pb2',
+      produitId: prixBoutique.id,
+      boutiqueId: BOUTIQUE,
+      prixAchat: null,
+      prixDetail: 15_000,
+      prixGros: null,
+    });
+    expect(await nombreSansPrix(b, BOUTIQUE)).toBe(1);
+    expect(await nombreSansPrix(b, AUTRE_BOUTIQUE)).toBe(2);
+    const liste = await rechercherProduits(b, BOUTIQUE, '', { sansPrix: true });
+    expect(liste.map((p) => p.nom)).toEqual(['Tecno Spark 20']);
   });
 
   it('applique les prix de la boutique', async () => {

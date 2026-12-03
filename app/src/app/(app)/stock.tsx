@@ -1,5 +1,5 @@
 import { formaterMontant, peutGererSessions } from '@gestvente/commun';
-import { router, useTheme } from 'expo-router';
+import { router, useLocalSearchParams, useTheme } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PhotoProduit } from '@/components/photo-produit';
@@ -21,12 +21,14 @@ export default function Stock() {
   const gestion = !!profil && peutGererSessions(profil.role);
   const [recherche, setRecherche] = useState('');
   const [archives, setArchives] = useState(false);
+  const params = useLocalSearchParams<{ sansPrix?: string }>();
+  const [sansPrix, setSansPrix] = useState(params.sansPrix === '1');
   const [scanner, setScanner] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const produits = useLecture(
-    (b) => rechercherProduits(b, boutique?.id ?? '', recherche, { archives }),
-    [boutique?.id, recherche, archives],
+    (b) => rechercherProduits(b, boutique?.id ?? '', recherche, { archives, sansPrix }),
+    [boutique?.id, recherche, archives, sansPrix],
   );
 
   const ouvrirCode = async (code: string) => {
@@ -105,6 +107,16 @@ export default function Stock() {
       >
         <Texte discret>{archives ? '☑' : '☐'} Montrer les produits archivés</Texte>
       </Pressable>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: sansPrix }}
+        onPress={() => setSansPrix((s) => !s)}
+      >
+        <Texte discret>
+          {sansPrix ? '☑' : '☐'} Seulement les produits sans prix (à compléter : ouvrez-les,
+          Modifier la fiche pour le prix, Ajouter du stock pour la quantité)
+        </Texte>
+      </Pressable>
 
       {produits?.length === 0 ? <Texte discret>Aucun produit trouvé.</Texte> : null}
       {produits?.map((p) => {
@@ -122,8 +134,16 @@ export default function Stock() {
                 {p.nom}
                 {p.archive ? ' (archivé)' : ''}
               </Text>
-              <Text style={{ color: colors.text, opacity: 0.65 }}>
-                {formaterMontant(p.prixDetail, profil?.commerce.monnaie)}
+              <Text
+                style={{
+                  color: p.prixDetail > 0 ? colors.text : colors.notification,
+                  opacity: p.prixDetail > 0 ? 0.65 : 1,
+                  fontWeight: p.prixDetail > 0 ? '400' : '700',
+                }}
+              >
+                {p.prixDetail > 0
+                  ? formaterMontant(p.prixDetail, profil?.commerce.monnaie)
+                  : 'Prix à définir'}
               </Text>
             </View>
             <Text

@@ -16,6 +16,8 @@ import {
   PREAVIS_JOURS,
   prixPeriode,
   prolongation,
+  type CodeMonnaie,
+  MONNAIE_PAR_DEFAUT,
 } from '@gestvente/commun';
 import { hash, verify } from '@node-rs/argon2';
 import { ACTIONS_AUDIT, AuditService } from '../audit/audit.service.js';
@@ -51,6 +53,7 @@ export interface NouveauCommerce {
   proprietaire: string;
   identifiant: string;
   abonnementJusquAu?: string;
+  monnaie?: CodeMonnaie;
 }
 
 export interface NouveauPaiement {
@@ -229,6 +232,7 @@ export class PlateformeService {
       nom: commerce.nom,
       telephone: commerce.telephone,
       adresse: commerce.adresse,
+      monnaie: commerce.monnaie,
       statut: commerce.statut,
       motifStatut: commerce.motifStatut,
       abonnementJusquAu: commerce.abonnementJusquAu?.toISOString() ?? null,
@@ -287,6 +291,7 @@ export class PlateformeService {
             telephone: d.telephone,
             essaiJusquAu: essai,
             abonnementJusquAu: d.abonnementJusquAu ? new Date(d.abonnementJusquAu) : essai,
+            monnaie: d.monnaie ?? MONNAIE_PAR_DEFAUT,
           },
         });
         const boutique = await tx.boutique.create({
@@ -344,6 +349,25 @@ export class PlateformeService {
       commerceId: id,
       action: ACTIONS_AUDIT.PLATEFORME_STATUT_COMMERCE,
       details: { concepteur: concepteur.nom, avant: commerce.statut, apres: statut, motif },
+    });
+  }
+
+  /**
+   * Monnaie du commerce (prix, ventes, documents, messages). Les montants enregistrés ne
+   * sont pas convertis : à changer avant de saisir les prix, ou avec de nouveaux prix.
+   */
+  async changerMonnaie(concepteur: ConcepteurConnecte, id: string, monnaie: CodeMonnaie) {
+    const avant = await this.prisma.commerce.findUnique({
+      where: { id },
+      select: { monnaie: true },
+    });
+    if (!avant) throw new NotFoundException('Commerce introuvable.');
+    if (avant.monnaie === monnaie) return;
+    await this.prisma.commerce.update({ where: { id }, data: { monnaie } });
+    await this.audit.journaliser({
+      commerceId: id,
+      action: ACTIONS_AUDIT.PLATEFORME_MONNAIE,
+      details: { concepteur: concepteur.nom, avant: avant.monnaie, apres: monnaie },
     });
   }
 

@@ -1,4 +1,10 @@
-import { normaliserTelephone } from '@gestvente/commun';
+import {
+  CODES_MONNAIES,
+  type CodeMonnaie,
+  libelleMonnaie,
+  normaliserTelephone,
+} from '@gestvente/commun';
+import { Choix } from '@/components/choix';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';
@@ -21,6 +27,7 @@ export default function NouveauCommercant() {
   const [proprietaire, setProprietaire] = useState('');
   const [identifiant, setIdentifiant] = useState('');
   const [abonnement, setAbonnement] = useState('');
+  const [monnaie, setMonnaie] = useState<CodeMonnaie>('GNF');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [cree, setCree] = useState<Cree | null>(null);
@@ -52,6 +59,7 @@ export default function NouveauCommercant() {
             proprietaire: proprietaire.trim(),
             identifiant: identifiant.trim(),
             abonnementJusquAu: jusquAu,
+            monnaie,
           },
         }),
       );
@@ -67,7 +75,7 @@ export default function NouveauCommercant() {
       <Ecran enHaut titre="Commerçant créé" sousTitre={commerce}>
         <Message
           type="succes"
-          texte={`Boutique ouverte et catalogue de base installé (${cree.produits} articles, sans photo).`}
+          texte={`Boutique ouverte et catalogue de base installé (${cree.produits} articles, sans photo ni prix : le commerçant saisit ses prix et quantités en ${libelleMonnaie(monnaie)}).`}
         />
         <Carte titre="Accès du propriétaire" icone="key">
           <Texte>Identifiant : {cree.identifiant}</Texte>
@@ -106,6 +114,12 @@ export default function NouveauCommercant() {
           onChangeText={setTelephone}
           keyboardType="phone-pad"
           placeholder="620 00 00 00"
+        />
+        <Choix
+          libelle="Monnaie des prix et des ventes"
+          options={CODES_MONNAIES.map((m) => ({ id: m, nom: libelleMonnaie(m) }))}
+          valeurs={[monnaie]}
+          surChoix={([m]) => m && setMonnaie(m as CodeMonnaie)}
         />
         <Champ
           libelle="Abonnement payé jusqu’au (facultatif)"

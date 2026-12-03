@@ -201,6 +201,8 @@ export interface DetailCommerce {
   nom: string;
   telephone: string;
   adresse: string | null;
+  /** Monnaie des prix et des ventes (GNF, XOF, USD, EUR). */
+  monnaie: string;
   statut: StatutCommerce;
   motifStatut: string | null;
   abonnementJusquAu: string | null;

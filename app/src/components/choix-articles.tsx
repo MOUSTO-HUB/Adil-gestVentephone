@@ -41,6 +41,9 @@ interface Selection {
   sansImei: number;
 }
 
+const PRIX_A_SAISIR =
+  'Cet article n’a pas encore de prix : saisissez son prix de vente avant de l’ajouter.';
+
 const entierPositif = (texte: string) => {
   const propre = texte.replace(/\s/g, '');
   return /^\d+$/.test(propre) ? Number(propre) : Number.NaN;
@@ -239,8 +242,10 @@ export function ChoixArticles({
 
   /** IMEI touché dans le choix : avec le prix saisi s'il a été changé. */
   const choisirImei = (p: Produit, article: ArticleChoisi) => {
-    const manuel = prixSaisi(article.prixRevente ?? p.prixDetail);
+    const reference = article.prixRevente ?? p.prixDetail;
+    const manuel = prixSaisi(reference);
     if (manuel === false) return;
+    if ((manuel ?? reference) <= 0) return setMessage(PRIX_A_SAISIR);
     setMessage(null);
     ajouterImei(p, article, manuel);
   };
@@ -253,7 +258,8 @@ export function ChoixArticles({
     setOuverte(false);
     setRecherche('');
     setQuantite('1');
-    setPrix(String(p.prixDetail));
+    // Produit sans prix (catalogue de base pas encore complété) : prix à saisir ici.
+    setPrix(p.prixDetail > 0 ? String(p.prixDetail) : '');
     setPrixTouche(false);
     if (p.type === 'TELEPHONE') {
       const sansImei = (await telephonesSansImei(base, boutiqueId, p.id)) - quantiteAuPanier(p.id);
@@ -280,6 +286,7 @@ export function ChoixArticles({
     if (!Number.isInteger(n) || n < 1) return setMessage('Quantité : nombre entier attendu.');
     const manuel = prixSaisi(selection.produit.prixDetail);
     if (manuel === false) return;
+    if ((manuel ?? selection.produit.prixDetail) <= 0) return setMessage(PRIX_A_SAISIR);
     setMessage(null);
     if (await ajouterQuantite(selection.produit, n, manuel)) setSelection(null);
   };
@@ -389,7 +396,9 @@ export function ChoixArticles({
       <Text style={{ color: c.texte, flex: 1, fontWeight: '600' }} numberOfLines={2}>
         {p.nom}
       </Text>
-      <Text style={{ color: c.texte }}>{formaterMontant(p.prixDetail, monnaie)}</Text>
+      <Text style={{ color: p.prixDetail > 0 ? c.texte : c.danger }}>
+        {p.prixDetail > 0 ? formaterMontant(p.prixDetail, monnaie) : 'Prix à définir'}
+      </Text>
       <View
         style={[styles.stock, { backgroundColor: p.quantite > 0 ? c.fondSucces : c.fondDanger }]}
       >
@@ -504,7 +513,9 @@ export function ChoixArticles({
             <View style={{ flex: 1 }}>
               <Text style={{ color: c.texte, fontWeight: '700' }}>{selection.produit.nom}</Text>
               <Text style={{ color: c.texteDiscret }}>
-                Prix du catalogue : {formaterMontant(selection.produit.prixDetail, monnaie)}
+                {selection.produit.prixDetail > 0
+                  ? `Prix du catalogue : ${formaterMontant(selection.produit.prixDetail, monnaie)}`
+                  : 'Pas encore de prix : saisissez le prix de vente ci-dessous.'}
               </Text>
             </View>
             <Pressable
@@ -676,7 +687,9 @@ export function ChoixArticles({
                         l.imei ? `IMEI ${l.imei}` : null,
                         l.tarif === 'GROS' ? 'prix de gros' : null,
                         l.prixManuel != null
-                          ? `prix changé (catalogue ${formaterMontant(l.prixCatalogue, monnaie)})`
+                          ? l.prixCatalogue > 0
+                            ? `prix changé (catalogue ${formaterMontant(l.prixCatalogue, monnaie)})`
+                            : 'prix saisi à la vente (pas encore de prix au catalogue)'
                           : null,
                       ]
                         .filter(Boolean)

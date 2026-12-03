@@ -84,6 +84,7 @@ describe('Espace concepteur (e2e)', () => {
         adresse: 'Kaloum, Conakry',
         proprietaire: 'Mariama Sow',
         identifiant,
+        monnaie: 'XOF',
       })
       .expect(201);
     commerceId = body.commerceId;
@@ -92,6 +93,14 @@ describe('Espace concepteur (e2e)', () => {
     const produits = await prisma.produit.findMany({ where: { commerceId } });
     expect(produits).toHaveLength(PRODUITS_REFERENCE);
     expect(produits.every((p) => p.photoCle === null)).toBe(true);
+    // Catalogue de base sans prix ni stock : le commerçant saisit les siens.
+    expect(
+      produits.every((p) => p.prixDetail === 0n && p.prixGros === 0n && p.prixAchat === 0n),
+    ).toBe(true);
+    expect(await prisma.stock.count({ where: { produit: { commerceId } } })).toBe(0);
+    expect((await prisma.commerce.findUniqueOrThrow({ where: { id: commerceId } })).monnaie).toBe(
+      'XOF',
+    );
     expect(produits.map((p) => p.nom)).toEqual(
       expect.arrayContaining([
         'iPhone 13 Pro 128 Go',
@@ -120,6 +129,22 @@ describe('Espace concepteur (e2e)', () => {
       produits: PRODUITS_REFERENCE,
       proprietaire: { nom: 'Mariama Sow' },
     });
+  });
+
+  it('monnaie du commerce changée par le concepteur ; valeur inconnue refusée', async () => {
+    await plateforme().patch(`/commerces/${commerceId}/monnaie`, { monnaie: 'USD' }).expect(204);
+    const { body } = await plateforme().get(`/commerces/${commerceId}`).expect(200);
+    expect(body.monnaie).toBe('USD');
+    await plateforme().patch(`/commerces/${commerceId}/monnaie`, { monnaie: 'YEN' }).expect(400);
+    await plateforme().patch(`/commerces/${commerceId}/monnaie`, { monnaie: 'EUR' }).expect(204);
+    const session = await connecter(app, identifiant, motDePasse);
+    const profil = await http().get('/api/auth/moi').auth(session.jetonAcces, bearer).expect(200);
+    expect(profil.body.commerce.monnaie).toBe('EUR');
+    const journal = await prisma.journalAudit.findFirst({
+      where: { commerceId, action: 'PLATEFORME_MONNAIE' },
+      orderBy: { creeLe: 'desc' },
+    });
+    expect(journal?.details).toMatchObject({ avant: 'USD', apres: 'EUR' });
   });
 
   it('catalogue de base réinstallé : rien n’est remplacé ni dupliqué', async () => {

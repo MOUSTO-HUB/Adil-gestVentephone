@@ -18,6 +18,7 @@ import {
   rappelDu,
   type RappelDu,
   resteEcheance,
+  symboleMonnaie,
 } from '@gestvente/commun';
 import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
@@ -214,7 +215,7 @@ export class RappelsService implements OnModuleInit, OnModuleDestroy {
         client: credit.client.nom,
         boutique: credit.boutique.nom,
         montant: formaterMontant(rappel.montant, '').replace(/[  ]/g, ' ').trim(),
-        monnaie: commerce.monnaie,
+        monnaie: symboleMonnaie(commerce.monnaie),
         echeance: jourFr(rappel.dateEcheance),
       },
       referenceType: 'Echeance',

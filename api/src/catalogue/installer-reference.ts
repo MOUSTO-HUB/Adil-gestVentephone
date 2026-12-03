@@ -12,7 +12,6 @@ import {
   CATEGORIES_REFERENCE,
   GARANTIE_TELEPHONE_MOIS,
   nomTelephone,
-  prixDerives,
   TELEPHONES_REFERENCE,
 } from './reference.js';
 
@@ -27,6 +26,13 @@ export interface BilanInstallation {
 }
 
 const cle = (texte: string) => normaliserRecherche(texte);
+
+/**
+ * Produits du catalogue de base installés sans prix (ni stock) : chaque commerçant
+ * saisit ses propres prix et quantités, dans sa monnaie. Un produit à 0 ne se vend pas
+ * tant que son prix n'est pas saisi.
+ */
+const SANS_PRIX = { prixDetail: 0, prixGros: 0, prixAchat: 0 } as const;
 
 /**
  * Ajoute au commerce ce qui lui manque du catalogue de base (comparé par nom, sans
@@ -101,7 +107,7 @@ export async function installerCatalogueReference(
     ),
   );
   const telephones = TELEPHONES_REFERENCE.flatMap((t) =>
-    t.variantes.map(([capacite, prixDetail]) => ({
+    t.variantes.map(([capacite]) => ({
       commerceId,
       type: 'TELEPHONE' as const,
       categorieId: categories.get(cle(t.categorie ?? 'Smartphones'))!.id,
@@ -110,8 +116,7 @@ export async function installerCatalogueReference(
       nom: nomTelephone(t, capacite),
       capacite,
       garantieMois: GARANTIE_TELEPHONE_MOIS,
-      prixDetail,
-      ...prixDerives(prixDetail),
+      ...SANS_PRIX,
       creeParId,
     })),
   );
@@ -122,8 +127,7 @@ export async function installerCatalogueReference(
     marqueId: a.marque ? marques.get(cle(a.marque))!.id : null,
     nom: a.nom,
     garantieMois: a.garantieMois ?? 0,
-    prixDetail: a.prixDetail,
-    ...prixDerives(a.prixDetail),
+    ...SANS_PRIX,
     // Gros à partir de 10 pièces : les revendeurs achètent les accessoires par lots.
     seuilGros: 10,
     creeParId,

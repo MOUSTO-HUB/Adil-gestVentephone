@@ -36,6 +36,8 @@ export async function rechercherProduits(
     enStockDabord?: boolean;
     /** Vente : les produits de cette catégorie en tête de liste (les autres suivent). */
     categoriePrioritaire?: string | null;
+    /** Seulement les produits sans prix de vente (catalogue de base pas encore complété). */
+    sansPrix?: boolean;
   } = {},
 ): Promise<ProduitTrouve[]> {
   const mots = motsRecherche(terme);
@@ -60,6 +62,7 @@ export async function rechercherProduits(
   const filtreArchives = options.archives ? '' : 'AND p.archive = 0';
   const filtres: string[] = [];
   const paramsFiltres: ValeurSql[] = [];
+  if (options.sansPrix) filtres.push('COALESCE(pb.prixDetail, p.prixDetail) <= 0');
   if (options.type) {
     filtres.push('p.type = ?');
     paramsFiltres.push(options.type);
@@ -96,6 +99,17 @@ export async function rechercherProduits(
       ...(options.categoriePrioritaire ? [options.categoriePrioritaire] : []),
     ],
   );
+}
+
+/** Produits en vente sans prix de détail dans cette boutique (à compléter par le commerçant). */
+export async function nombreSansPrix(base: BaseSql, boutiqueId: string): Promise<number> {
+  const r = await base.premier<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM produit p
+       LEFT JOIN prixBoutique pb ON pb.produitId = p.id AND pb.boutiqueId = ?
+      WHERE p.archive = 0 AND COALESCE(pb.prixDetail, p.prixDetail) <= 0`,
+    [boutiqueId],
+  );
+  return r?.n ?? 0;
 }
 
 /** Catégories qui ont des produits en vente (boutons de la vente). */

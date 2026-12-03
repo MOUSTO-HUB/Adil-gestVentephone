@@ -38,6 +38,12 @@ boutique et nouveau mot de passe du propriétaire se font depuis la fiche du com
   **Ignorer** classe une demande sans suite.
 - **Contact affiché aux commerçants** (même écran) : nom, téléphone, WhatsApp et e-mail
   montrés sur l'écran « Mot de passe oublié » pour vous joindre directement.
+- **Monnaie du commerce** : à la création (**Nouveau commerçant** → **Monnaie des prix et
+  des ventes**) ou sur la fiche du commerce (carte **Monnaie du commerce**) : franc guinéen
+  (GNF), franc CFA (FCFA), dollar ($) ou euro (€). Les prix déjà saisis ne sont pas
+  convertis. L'abonnement à la plateforme reste en GNF.
+- **Catalogue de base** : installé **sans prix ni stock** ; le commerçant saisit ses prix
+  et quantités (voir [Fixer les prix](proprietaire/03-prix.md)).
 - **Compte protégé « adil-groupe »** : jamais supprimé ni modifié par un autre concepteur ;
   mot de passe fort, valable 6 mois, changé seulement sur le serveur ; l'appareil qui se
   connecte est accepté d'office et les autres sont déconnectés. Voir

@@ -1,4 +1,4 @@
-import { formaterMontant } from '@gestvente/commun';
+import { formaterMontant, symboleMonnaie } from '@gestvente/commun';
 import { Role } from '../../generated/prisma/enums.js';
 import { lienFacture } from '../../messages/facture-publique.js';
 import type { Gestionnaire } from './gestionnaire.js';
@@ -45,7 +45,7 @@ export const messageEnvoyer: Gestionnaire<'MESSAGE_ENVOYER'> = {
         montant: formaterMontant(Number(montant), '')
           .replace(/\u202f/g, ' ')
           .trim(),
-        monnaie: vente.commerce.monnaie,
+        monnaie: symboleMonnaie(vente.commerce.monnaie),
         numero: vente.numero,
         boutique: vente.boutique.nom,
         commerce: vente.commerce.nom,

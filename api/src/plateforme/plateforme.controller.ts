@@ -19,7 +19,12 @@ import {
   ApiPropertyOptional,
   ApiTags,
 } from '@nestjs/swagger';
-import { FORMULES_ABONNEMENT, type FormuleAbonnement } from '@gestvente/commun';
+import {
+  CODES_MONNAIES,
+  type CodeMonnaie,
+  FORMULES_ABONNEMENT,
+  type FormuleAbonnement,
+} from '@gestvente/commun';
 import {
   IsBoolean,
   IsIn,
@@ -96,6 +101,19 @@ class NouveauCommerceDto {
   @IsOptional()
   @IsISO8601()
   abonnementJusquAu?: string;
+  @ApiPropertyOptional({
+    enum: CODES_MONNAIES,
+    description: 'Monnaie des prix et des ventes (GNF par défaut).',
+  })
+  @IsOptional()
+  @IsIn(CODES_MONNAIES, { message: 'Monnaie : GNF, XOF (franc CFA), USD ou EUR.' })
+  monnaie?: CodeMonnaie;
+}
+
+class MonnaieDto {
+  @ApiProperty({ enum: CODES_MONNAIES, example: 'XOF' })
+  @IsIn(CODES_MONNAIES, { message: 'Monnaie : GNF, XOF (franc CFA), USD ou EUR.' })
+  monnaie: CodeMonnaie;
 }
 
 class StatutDto {
@@ -245,6 +263,19 @@ export class PlateformeController {
     @Body() dto: StatutDto,
   ): Promise<void> {
     await this.plateforme.changerStatut(c, id, dto.statut, dto.motif ?? null);
+  }
+
+  @Patch('commerces/:id/monnaie')
+  @Public()
+  @UseGuards(ConcepteurGuard)
+  @ApiBearerAuth()
+  @HttpCode(204)
+  async monnaie(
+    @ConcepteurCourant() c: ConcepteurConnecte,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: MonnaieDto,
+  ): Promise<void> {
+    await this.plateforme.changerMonnaie(c, id, dto.monnaie);
   }
 
   @Patch('commerces/:id/abonnement')

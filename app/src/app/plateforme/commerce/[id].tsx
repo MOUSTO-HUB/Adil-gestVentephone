@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
+  CODES_MONNAIES,
   FORMULES_ABONNEMENT,
   type FormuleAbonnement,
   formaterMontant,
@@ -7,6 +8,7 @@ import {
   LIBELLES_FORMULES,
   LIBELLES_MOYENS,
   LIBELLES_ROLES,
+  libelleMonnaie,
   type Role,
 } from '@gestvente/commun';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -179,6 +181,23 @@ export default function FicheCommercant() {
       `Boutique « ${nouvelle.nom.trim()} » ajoutée.`,
     );
     if (r) setNouvelle({ nom: '', prefixe: '', adresse: '' });
+  };
+
+  const changerMonnaie = async (monnaie: string) => {
+    if (monnaie === commerce.monnaie) return;
+    if (
+      !(await confirmer(
+        `Passer ce commerce en ${libelleMonnaie(monnaie)} ? Les prix déjà saisis ne sont pas convertis : le commerçant devra les vérifier.`,
+        'Changer',
+      ))
+    )
+      return;
+    await agir(
+      'monnaie',
+      `/commerces/${id}/monnaie`,
+      { methode: 'PATCH', corps: { monnaie } },
+      `Monnaie : ${libelleMonnaie(monnaie)}. Elle s’applique sur les appareils à la prochaine connexion ou au prochain déverrouillage.`,
+    );
   };
 
   const installerCatalogue = async () => {
@@ -470,10 +489,24 @@ export default function FicheCommercant() {
         />
       </Carte>
 
+      <Carte titre="Monnaie du commerce" icone="cash-outline">
+        <Texte discret>
+          Monnaie des prix, des ventes, des factures et des messages :{' '}
+          {libelleMonnaie(commerce.monnaie)}. Les montants restent des nombres entiers. L’abonnement
+          à la plateforme reste en GNF.
+        </Texte>
+        <Choix
+          libelle="Changer la monnaie"
+          options={CODES_MONNAIES.map((m) => ({ id: m, nom: libelleMonnaie(m) }))}
+          valeurs={[commerce.monnaie]}
+          surChoix={([m]) => m && void changerMonnaie(m)}
+        />
+      </Carte>
+
       <Carte titre="Catalogue de base" icone="phone-portrait">
         <Texte discret>
-          Téléphones et accessoires courants en Guinée (sans photo). Les articles déjà présents ou
-          modifiés par le commerçant ne sont pas touchés.
+          Téléphones et accessoires courants (sans photo ni prix : le commerçant saisit ses prix et
+          quantités). Les articles déjà présents ou modifiés par le commerçant ne sont pas touchés.
         </Texte>
         <Bouton
           titre="Installer les articles manquants"

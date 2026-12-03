@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Bouton, Ecran, GrandeTuile, Grille, Indicateur, Message, Section } from '@/components/ui';
 import { AlertesSync } from '@/components/indicateur-sync';
 import { caisseOuverte } from '@/lib/caisse-session';
+import { nombreSansPrix } from '@/lib/catalogue';
 import { useCompteurs } from '@/lib/compteurs';
 import { useSession } from '@/lib/session';
 import { useLecture, useSync } from '@/lib/sync/contexte';
@@ -48,6 +49,7 @@ export default function Accueil() {
         total: ventes?.total ?? 0,
         telephones: telephones?.nombre ?? 0,
         caisse: profil ? await caisseOuverte(base, boutiqueId, profil.id) : null,
+        sansPrix: gestion ? await nombreSansPrix(base, boutiqueId) : 0,
       };
     },
     [boutiqueId, profil?.id, gestion],
@@ -123,6 +125,18 @@ export default function Accueil() {
         ) : null}
       </Grille>
 
+      {jour?.sansPrix ? (
+        <>
+          <Message
+            texte={`${jour.sansPrix} article(s) sans prix : saisissez vos prix de vente (et vos quantités en stock) avant de les vendre.`}
+          />
+          <Bouton
+            titre="Saisir les prix et les quantités"
+            icone="pricetags-outline"
+            onPress={aller({ pathname: '/stock', params: { sansPrix: '1' } })}
+          />
+        </>
+      ) : null}
       {n.sousSeuil?.length ? (
         <Message
           type="info"

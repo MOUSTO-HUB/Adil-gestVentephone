@@ -2,6 +2,31 @@
 
 **Qui :** gérant et propriétaire (jamais le vendeur). **Réseau :** pas nécessaire.
 
+## Au début : saisir vos prix et vos quantités
+
+Le **catalogue de base** (téléphones et accessoires courants) est installé **sans prix ni
+stock** : chaque commerçant fixe ses propres prix, dans sa monnaie.
+
+1. L'**accueil** affiche « N article(s) sans prix » : touchez **Saisir les prix et les
+   quantités**. L'écran **Stock** s'ouvre sur ces seuls articles (case **Seulement les
+   produits sans prix**), marqués **Prix à définir**.
+2. Pour chacun : touchez-le → **Modifier la fiche** → prix d'**achat**, de **détail** et de
+   **gros** → **Enregistrer**.
+3. La **quantité** : sur la fiche, **Ajouter du stock** (bon d'achat avec la quantité et le
+   prix d'achat), ou **Ajuster la quantité** avec un motif.
+4. Beaucoup d'articles d'un coup : Stock → **Importer (Excel)**.
+
+Un article sans prix **ne se vend pas tel quel** : à la vente, l'application demande de
+saisir son prix de vente avant de l'ajouter au tableau.
+
+## Monnaie du commerce
+
+Prix, ventes, factures, reçus et messages sont dans la **monnaie du commerce** : **franc
+guinéen (GNF)**, **franc CFA (FCFA)**, **dollar américain ($)** ou **euro (€)**. Elle est
+choisie par le service GestVente à l'ouverture du commerce, et changée par lui sur
+demande. Les montants sont toujours des **nombres entiers** (pas de centimes). Après un
+changement de monnaie, les prix déjà saisis **ne sont pas convertis** : vérifiez-les.
+
 ## Prix communs
 
 Chaque produit a trois prix, valables dans toutes les boutiques :

@@ -268,6 +268,7 @@ export const LIBELLES_ACTIONS_AUDIT: Record<string, string> = {
   PLATEFORME_PAIEMENT: 'Abonnement payé',
   PLATEFORME_BOUTIQUE: 'Boutique modifiée par GestVente',
   PLATEFORME_CATALOGUE: 'Catalogue de base installé',
+  PLATEFORME_MONNAIE: 'Monnaie du commerce changée par GestVente',
   PLATEFORME_MOT_DE_PASSE: 'Mot de passe réinitialisé par le concepteur',
   MOT_DE_PASSE_DEMANDE: 'Mot de passe oublié : demande envoyée au concepteur',
   APPAREIL_AUTORISE: 'Appareil autorisé',
