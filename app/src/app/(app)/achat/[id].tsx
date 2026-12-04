@@ -9,7 +9,8 @@ import {
 import * as Crypto from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/texte';
 import { DocumentsBon } from '@/components/documents-bon';
 import { SaisieImei } from '@/components/saisie-imei';
 import {

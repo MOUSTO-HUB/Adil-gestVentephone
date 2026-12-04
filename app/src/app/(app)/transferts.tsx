@@ -6,7 +6,8 @@ import {
 } from '@gestvente/commun';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Bouton, Ecran, Texte } from '@/components/ui';
 import { FUSEAU_PAR_DEFAUT } from '@/lib/documents';

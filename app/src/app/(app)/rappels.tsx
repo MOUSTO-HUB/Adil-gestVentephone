@@ -6,7 +6,8 @@ import {
   type TypePenalite,
 } from '@gestvente/commun';
 import { useEffect, useState } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { TextInput } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Bouton, Carte, Ecran, Message, Texte } from '@/components/ui';
 import { messageErreur } from '@/lib/api';

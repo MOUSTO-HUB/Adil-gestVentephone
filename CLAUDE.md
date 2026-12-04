@@ -173,7 +173,7 @@ PROPRIETAIRE (toutes ses boutiques), GERANT (sa ou ses boutiques), VENDEUR (vent
 
 ## Règles
 
-- Interface et messages en français, textes prêts pour d'autres langues.
+- Interface et messages en français, traduits en anglais (bouton FR/EN : écrans de connexion et accueil, à côté de 🔒). Écrire les textes en français dans les sources ; `Text`/`TextInput` viennent de `@/components/texte` (jamais de `react-native`), `traduire()` (`lib/langue/traduction.ts`) pour un texte hors composant. **Tout nouveau texte visible reçoit sa traduction dans `app/src/lib/langue/en/*.ts`** (clé = texte français, `{0}` pour une partie variable) ; `node scripts/textes-ui.mjs` liste les manquants, la CI échoue sinon (`--verifier`). Restent en français : factures, reçus, SMS, page publique de facture, rapports PDF, guide.
 - Montants entiers, monnaie GNF par défaut, paramétrable par commerce. En base : BigInt (Prisma) ; dans l'API et l'app : number (`convertirBigIntEnJson`, `api/src/common/bigint.ts`).
 - Téléphones au format E.164 (indicatif +224 par défaut).
 - Toutes les données filtrées par `commerceId` et par les boutiques de l'utilisateur, vérifié côté serveur.

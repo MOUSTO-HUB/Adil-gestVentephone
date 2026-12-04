@@ -1,7 +1,8 @@
 import { formaterMontant, peutGererSessions } from '@gestvente/commun';
 import { router, useLocalSearchParams, useTheme } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { PhotoProduit } from '@/components/photo-produit';
 import { Scanner, scannerDisponible } from '@/components/scanner';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';

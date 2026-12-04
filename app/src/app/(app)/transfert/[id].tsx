@@ -7,7 +7,8 @@ import {
 import * as Crypto from 'expo-crypto';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { TextInput } from '@/components/texte';
 import { SaisieImei } from '@/components/saisie-imei';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';
 import { messageErreur } from '@/lib/api';

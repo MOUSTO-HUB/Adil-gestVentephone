@@ -1,7 +1,8 @@
 import * as Crypto from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { SaisieImei } from '@/components/saisie-imei';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';

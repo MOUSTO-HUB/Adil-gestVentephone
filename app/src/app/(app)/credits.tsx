@@ -7,7 +7,8 @@ import {
 } from '@gestvente/commun';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Bouton, Ecran, Indicateur, Texte } from '@/components/ui';
 import { type FiltreCredits, listeCredits, totauxCredits } from '@/lib/credits';

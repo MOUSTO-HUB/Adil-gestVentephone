@@ -12,7 +12,8 @@ import {
 } from '@gestvente/commun';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { ChoixMonnaie } from '@/components/choix-monnaie';
 import { BadgeAbonnement, BadgeStatut, dateCourte } from '@/components/plateforme';

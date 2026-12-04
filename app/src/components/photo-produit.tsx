@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useTheme } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { API_URL } from '@/lib/config';
 
 export const urlPhoto = (photo: string) => `${API_URL}/photos/${encodeURIComponent(photo)}`;

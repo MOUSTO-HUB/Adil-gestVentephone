@@ -14,7 +14,8 @@ import {
 import * as Crypto from 'expo-crypto';
 import { router, useTheme } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/texte';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';
 import { messageErreur } from '@/lib/api';
 import { caisseOuverte, mouvementsCaisse } from '@/lib/caisse-session';

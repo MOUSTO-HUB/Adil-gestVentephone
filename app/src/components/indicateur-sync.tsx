@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { type ColorValue, Pressable, StyleSheet, Text, View } from 'react-native';
+import { type ColorValue, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { peutGererSessions } from '@gestvente/commun';
 import { Message } from '@/components/ui';
 import { useSession } from '@/lib/session';

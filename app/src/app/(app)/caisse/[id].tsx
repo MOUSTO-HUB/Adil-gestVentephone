@@ -1,7 +1,8 @@
 import { lignesRapportCaisse, peutGererSessions } from '@gestvente/commun';
 import { useLocalSearchParams, useTheme } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { ImpressionCaisse } from '@/components/impression-caisse';
 import { Bouton, Carte, Champ, Ecran, Message } from '@/components/ui';
 import { messageErreur } from '@/lib/api';

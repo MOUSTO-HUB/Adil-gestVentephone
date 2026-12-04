@@ -8,7 +8,8 @@ import {
   premiereEcheanceParDefaut,
 } from '@gestvente/commun';
 import { router } from 'expo-router';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { TextInput } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Bouton, Carte, Message, Texte } from '@/components/ui';
 import { creditDepuisFormulaire, type FormulaireCredit } from '@/lib/credit-saisie';

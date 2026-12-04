@@ -110,6 +110,11 @@ comptoir), touchez le **cadenas 🔒** en haut à droite, à côté de ☀️/�
 se pose **par-dessus** votre travail : après le code PIN, vous retrouvez **le même écran,
 avec tout ce qui était saisi** (vente en cours, client, paiement).
 
+**Langue : français ou anglais.** Le bouton **EN** (ou **FR**) change la langue de
+l'application : sur l'écran de connexion (à côté de ☀️/🌙) et sur l'accueil (à côté du
+cadenas 🔒). Le choix reste sur l'appareil. Les factures, reçus et SMS envoyés aux clients
+restent en français.
+
 **Nouvelle version.** Après une mise à jour du site, un bandeau **« Nouvelle version
 disponible »** apparaît en haut de l'écran (navigateur, ou application installée sur le
 téléphone ou l'ordinateur). Touchez **Mettre à jour** : l'application se recharge sur la

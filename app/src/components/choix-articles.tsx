@@ -2,15 +2,8 @@ import { formaterMontant } from '@gestvente/commun';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Crypto from 'expo-crypto';
 import { type Dispatch, type SetStateAction, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text, TextInput } from '@/components/texte';
 import { Scanner, scannerDisponible } from '@/components/scanner';
 import { Bouton, Message, styleSaisie, Texte } from '@/components/ui';
 import {

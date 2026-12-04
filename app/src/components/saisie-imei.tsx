@@ -1,7 +1,8 @@
 import { controlerImeis, imeiValide, normaliserImei } from '@gestvente/commun';
 import { useTheme } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { type ChampTexte, Text, TextInput } from '@/components/texte';
 import { Scanner, scannerDisponible } from './scanner';
 import { Bouton, Message } from './ui';
 
@@ -31,7 +32,7 @@ export function SaisieImei({
   const [saisie, setSaisie] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [scanner, setScanner] = useState(false);
-  const champ = useRef<TextInput>(null);
+  const champ = useRef<ChampTexte>(null);
 
   const ajouter = (brut: string) => {
     const imei = normaliserImei(brut);

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useSegments } from 'expo-router';
+import { router, usePathname, useSegments } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -8,16 +8,17 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   type TextInputProps,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Text, TextInput } from '@/components/texte';
+import { Text as TexteBrut } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBasculerApparence } from '@/lib/apparence';
 import { texteClair } from '@/lib/erreurs';
 import { useSession } from '@/lib/session';
+import { useLangue } from '@/lib/langue/langue';
 import { ombre, useCouleurs, useMode } from '@/lib/theme';
 
 export type NomIcone = ComponentProps<typeof Ionicons>['name'];
@@ -42,6 +43,36 @@ export function BoutonApparence({ couleur }: { couleur?: string }) {
       <Ionicons name={mode === 'sombre' ? 'sunny' : 'moon'} size={20} color={teinte} />
     </Pressable>
   );
+}
+
+/**
+ * Bouton de langue (FR / EN) : sur les écrans de connexion et à l'accueil, à côté du
+ * verrou. Il montre la langue vers laquelle il bascule.
+ */
+export function BoutonLangue({ couleur }: { couleur?: string }) {
+  const c = useCouleurs();
+  const { langue, changer } = useLangue();
+  const teinte = couleur ?? c.texte;
+  const suivante = langue === 'fr' ? 'en' : 'fr';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={suivante === 'en' ? 'Switch to English' : 'Passer en français'}
+      hitSlop={8}
+      onPress={() => changer(suivante)}
+      style={({ pressed }) => [
+        styles.boutonApparence,
+        { borderColor: teinte, opacity: pressed ? 0.6 : 1 },
+      ]}
+    >
+      <TexteNatifLangue couleur={teinte} texte={suivante.toUpperCase()} />
+    </Pressable>
+  );
+}
+
+/** Libellé du bouton de langue (« EN », « FR ») : jamais traduit. */
+function TexteNatifLangue({ couleur, texte }: { couleur: string; texte: string }) {
+  return <TexteBrut style={{ color: couleur, fontWeight: '800', fontSize: 13 }}>{texte}</TexteBrut>;
 }
 
 /**
@@ -109,6 +140,8 @@ export function Ecran({
 }) {
   const c = useCouleurs();
   const flecheRetour = enHaut && retour && router.canGoBack();
+  // Accueil du commerce : choix de la langue à côté du verrou.
+  const accueil = usePathname() === '/';
   return (
     <SafeAreaView
       edges={enHaut ? ['left', 'right'] : undefined}
@@ -151,6 +184,7 @@ export function Ecran({
                   ) : null}
                 </View>
                 <View style={styles.boutonsEnTete}>
+                  {accueil ? <BoutonLangue couleur={c.texteEnTete} /> : null}
                   <BoutonVerrou couleur={c.texteEnTete} />
                   <BoutonApparence couleur={c.texteEnTete} />
                 </View>
@@ -163,7 +197,8 @@ export function Ecran({
             </View>
           ) : (
             <View style={[styles.colonne, styles.colonneEtroite, styles.contenu]}>
-              <View style={styles.apparenceCentre}>
+              <View style={[styles.apparenceCentre, styles.boutonsEnTete, styles.aDroite]}>
+                <BoutonLangue />
                 <BoutonApparence />
               </View>
               <Logo />
@@ -708,6 +743,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   apparenceCentre: { alignItems: 'flex-end', marginBottom: -8 },
+  aDroite: { justifyContent: 'flex-end' },
   boutonsEnTete: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   defilement: { flexGrow: 1, justifyContent: 'center', paddingBottom: 28 },
   defilementHaut: { justifyContent: 'flex-start' },

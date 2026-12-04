@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/texte';
 import { useCouleurs } from '@/lib/theme';
 
 /** Petit bouton encadré d'une ligne de liste (Modifier, Imprimer…). */

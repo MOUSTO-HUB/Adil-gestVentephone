@@ -6,7 +6,8 @@ import {
 } from '@gestvente/commun';
 import { router, useTheme } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { Scanner, scannerDisponible } from '@/components/scanner';
 import { Bouton, Champ, Ecran, Texte } from '@/components/ui';
 import { useSession } from '@/lib/session';

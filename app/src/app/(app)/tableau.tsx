@@ -7,7 +7,8 @@ import {
   type SituationTrocs,
 } from '@gestvente/commun';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Bouton, Carte, Ecran, Indicateur, Message, Texte } from '@/components/ui';
 import { messageErreur } from '@/lib/api';

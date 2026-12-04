@@ -8,7 +8,8 @@ import {
   type StatutArticle,
 } from '@gestvente/commun';
 import { useState } from 'react';
-import { Image, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Platform, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Bouton, Carte, Ecran, Message, Texte } from '@/components/ui';
 import { messageErreur } from '@/lib/api';

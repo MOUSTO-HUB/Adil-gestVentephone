@@ -1,7 +1,8 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useTheme } from 'expo-router';
 import { useRef } from 'react';
-import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouton } from './ui';
 

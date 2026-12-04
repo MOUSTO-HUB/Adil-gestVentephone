@@ -1,7 +1,8 @@
 import { formaterMontant, type VenteSync } from '@gestvente/commun';
 import { router, useTheme } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Carte, Ecran, Texte } from '@/components/ui';
 import { useSession } from '@/lib/session';

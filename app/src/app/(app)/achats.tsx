@@ -1,7 +1,8 @@
 import { formaterMontant } from '@gestvente/commun';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { BoutonLigne } from '@/components/bouton-ligne';
 import { imprimerBon, useChargerBon } from '@/components/documents-bon';
 import { Bouton, Champ, Ecran, Message, Texte } from '@/components/ui';

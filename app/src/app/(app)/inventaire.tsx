@@ -2,7 +2,8 @@ import { ecartQuantite, ecartsTelephones, schemaInventaire } from '@gestvente/co
 import * as Crypto from 'expo-crypto';
 import { useTheme } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/texte';
 import { SaisieImei } from '@/components/saisie-imei';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';
 import { ecrireMeta, lireMeta } from '@/lib/base/depot';

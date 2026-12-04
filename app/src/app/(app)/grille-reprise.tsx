@@ -7,7 +7,8 @@ import {
 } from '@gestvente/commun';
 import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Bouton, Carte, Ecran, Message, Texte } from '@/components/ui';
 import { messageErreur } from '@/lib/api';

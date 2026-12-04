@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { Image, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Platform, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { useCouleurs } from '@/lib/theme';
 
 type Couleurs = ReturnType<typeof useCouleurs>;

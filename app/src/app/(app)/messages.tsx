@@ -13,7 +13,8 @@ import {
   VARIABLES_MESSAGE,
 } from '@gestvente/commun';
 import { useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { TextInput } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Bouton, Carte, Ecran, Message, Texte } from '@/components/ui';
 import { ErreurReseau, messageErreur } from '@/lib/api';

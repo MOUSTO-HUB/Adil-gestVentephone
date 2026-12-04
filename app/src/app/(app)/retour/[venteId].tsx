@@ -22,7 +22,8 @@ import {
 import * as Crypto from 'expo-crypto';
 import { router, useLocalSearchParams, useTheme } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/texte';
 import { ChoixArticles } from '@/components/choix-articles';
 import { Choix } from '@/components/choix';
 import { Bouton, Carte, Champ, Ecran, Message, Texte, ListeDeroulante } from '@/components/ui';

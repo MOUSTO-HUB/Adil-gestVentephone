@@ -49,6 +49,8 @@ jobs:
         run: pnpm --filter @gestvente/commun build
       - name: Guide de l'application à jour avec docs/guide
         run: node scripts/guide-app.mjs --verifier
+      - name: Textes de l'interface traduits en anglais
+        run: node scripts/textes-ui.mjs --verifier
       - name: Lint
         run: pnpm lint
       - name: Types

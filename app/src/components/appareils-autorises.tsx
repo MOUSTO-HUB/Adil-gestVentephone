@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { type ComponentProps, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { Bouton, Carte, Message, Texte } from '@/components/ui';
 import { messageErreur } from '@/lib/api';
 import { empreinteAppareil } from '@/lib/cle-appareil';

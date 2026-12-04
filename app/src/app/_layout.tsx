@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BandeauMiseAJour } from '@/components/mise-a-jour';
 import { FournisseurApparence } from '@/lib/apparence';
+import { FournisseurLangue } from '@/lib/langue/langue';
 import { FournisseurSession, useSession } from '@/lib/session';
 import { FournisseurSync } from '@/lib/sync/contexte';
 import { THEME_CLAIR, THEME_SOMBRE, useCouleurs, useMode } from '@/lib/theme';
@@ -77,9 +78,11 @@ function Navigation() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <FournisseurApparence>
-        <Contenu />
-      </FournisseurApparence>
+      <FournisseurLangue>
+        <FournisseurApparence>
+          <Contenu />
+        </FournisseurApparence>
+      </FournisseurLangue>
     </SafeAreaProvider>
   );
 }

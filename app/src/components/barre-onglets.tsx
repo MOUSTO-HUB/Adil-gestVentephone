@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { type Href, router, usePathname } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NomIcone } from '@/components/ui';
 import { useCompteurs } from '@/lib/compteurs';

@@ -1,5 +1,6 @@
 import { type EtatAbonnement, LIBELLES_ETATS_ABONNEMENT } from '@gestvente/commun';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texte';
 import { useCouleurs } from '@/lib/theme';
 
 export const dateCourte = (iso: string) => new Date(iso).toLocaleDateString('fr-FR');

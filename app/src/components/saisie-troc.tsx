@@ -17,7 +17,8 @@ import {
 } from '@gestvente/commun';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { Bouton, Carte, Message, Texte } from '@/components/ui';
 import { type ClientApi, messageErreur } from '@/lib/api';

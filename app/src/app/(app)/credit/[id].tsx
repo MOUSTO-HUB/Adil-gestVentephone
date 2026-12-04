@@ -21,7 +21,8 @@ import {
 import * as Crypto from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { TextInput } from '@/components/texte';
 import { ImpressionDocument } from '@/components/impression-document';
 import { Bouton, Carte, Ecran, Message, Texte, ListeDeroulante } from '@/components/ui';
 import { messageErreur } from '@/lib/api';
