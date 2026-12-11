@@ -14,6 +14,7 @@ import {
   nomTelephone,
   TELEPHONES_REFERENCE,
 } from './reference.js';
+import { CATEGORIES_LIBRAIRIE, PRODUITS_LIBRAIRIE } from './reference-librairie.js';
 
 export interface BilanInstallation {
   categories: number;
@@ -47,6 +48,15 @@ export async function installerCatalogueReference(
   const changements: NouveauChangement[] = [];
   const global = (entite: NouveauChangement['entite'], id: string, donnees: unknown) =>
     changements.push({ entite, id, boutiqueId: null, donnees } as NouveauChangement);
+
+  // Chaque métier a son catalogue de départ.
+  const { secteur } = await tx.commerce.findUniqueOrThrow({
+    where: { id: commerceId },
+    select: { secteur: true },
+  });
+  if (secteur === 'LIBRAIRIE') {
+    return installerLibrairie(tx, commerceId, creeParId, global, changements);
+  }
 
   // Catégories.
   const categoriesExistantes = await tx.categorie.findMany({ where: { commerceId } });
@@ -161,6 +171,58 @@ export async function installerCatalogueReference(
     modeles: nouveauxModeles.length,
     produits: nouveauxProduits.length,
     compatibilites: nouvellesCompatibilites.length,
+    changements,
+  };
+}
+
+/** Catalogue de départ d'une librairie : catégories et produits vendus en quantité. */
+async function installerLibrairie(
+  tx: Tx,
+  commerceId: string,
+  creeParId: string | null,
+  global: (entite: NouveauChangement['entite'], id: string, donnees: unknown) => void,
+  changements: NouveauChangement[],
+): Promise<BilanInstallation> {
+  const existantes = await tx.categorie.findMany({ where: { commerceId } });
+  const categories = new Map(existantes.map((c) => [cle(c.nom), c]));
+  const nouvellesCategories = await tx.categorie.createManyAndReturn({
+    data: CATEGORIES_LIBRAIRIE.filter((nom) => !categories.has(cle(nom))).map((nom) => ({
+      commerceId,
+      nom,
+      type: 'ACCESSOIRE' as const,
+      creeParId,
+    })),
+  });
+  for (const c of nouvellesCategories) {
+    categories.set(cle(c.nom), c);
+    global('categorie', c.id, versCategorie(c));
+  }
+
+  const nomsExistants = new Set(
+    (await tx.produit.findMany({ where: { commerceId }, select: { nom: true } })).map((p) =>
+      cle(p.nom),
+    ),
+  );
+  const nouveauxProduits = await tx.produit.createManyAndReturn({
+    data: PRODUITS_LIBRAIRIE.filter((p) => !nomsExistants.has(cle(p.nom))).map((p) => ({
+      commerceId,
+      type: 'ACCESSOIRE' as const,
+      categorieId: categories.get(cle(p.categorie))!.id,
+      nom: p.nom,
+      garantieMois: 0,
+      ...SANS_PRIX,
+      seuilGros: 10,
+      creeParId,
+    })),
+  });
+  for (const p of nouveauxProduits) global('produit', p.id, versProduit(p));
+
+  return {
+    categories: nouvellesCategories.length,
+    marques: 0,
+    modeles: 0,
+    produits: nouveauxProduits.length,
+    compatibilites: 0,
     changements,
   };
 }

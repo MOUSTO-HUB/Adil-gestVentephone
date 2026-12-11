@@ -56,6 +56,7 @@ export class AuthController {
         dto.appareil,
         dto.preuve,
         dto.codeAppareil,
+        dto.secteur,
       );
     } catch (erreur) {
       if (erreur instanceof UnauthorizedException) {

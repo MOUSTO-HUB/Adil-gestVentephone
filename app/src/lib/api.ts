@@ -1,4 +1,4 @@
-import type { EtatAbonnement, ParametresRappels, Role } from '@gestvente/commun';
+import type { EtatAbonnement, ParametresRappels, Role, Secteur } from '@gestvente/commun';
 import { API_URL } from './config';
 import { MESSAGES, messageClair, messageStatut } from './erreurs';
 
@@ -37,6 +37,8 @@ export interface Profil {
     id: string;
     nom: string;
     monnaie: string;
+    /** Métier du commerce (absent des profils gardés avant les métiers : téléphonie). */
+    secteur?: Secteur;
     indicatif: string;
     fuseau?: string;
     remiseMaxVendeur: number;

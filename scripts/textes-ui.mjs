@@ -27,7 +27,7 @@ const DOSSIERS = [
  * SMS, page publique de facture, rapports PDF).
  */
 const IGNORES =
-  /(\.test\.|\.spec\.|generated|[\\/]cli[\\/]|[\\/]langue[\\/]|documents(-achat|-credit)?\.ts$|escpos\.ts$|rapport-caisse\.ts$|commun[\\/]src[\\/]messages\.ts$|[\\/]messages[\\/](facture-publique|fournisseurs)\.ts$|impression|export-excel|documents\.ts$|catalogue[\\/]reference\.ts$|app\.setup\.ts$)/;
+  /(\.test\.|\.spec\.|generated|[\\/]cli[\\/]|[\\/]langue[\\/]|documents(-achat|-credit)?\.ts$|escpos\.ts$|rapport-caisse\.ts$|commun[\\/]src[\\/]messages\.ts$|[\\/]messages[\\/](facture-publique|fournisseurs)\.ts$|impression|export-excel|documents\.ts$|catalogue[\\/]reference(-[a-z]+)?\.ts$|app\.setup\.ts$)/;
 
 /** Ressemble à une phrase ou un libellé français (pas un code, une requête SQL, un chemin). */
 export function estTexteUi(texte) {
@@ -39,6 +39,7 @@ export function estTexteUi(texte) {
   if (/\b(AND|WHERE|FROM|JOIN|COALESCE|ORDER BY|GROUP BY|LIMIT|NOT IN|DESC|ASC)\b/.test(t))
     return false;
   if (/^'[^']*'$/.test(t)) return false;
+  if (/^(meta|link)\[/.test(t)) return false; // sélecteurs CSS
   if (/^[a-z0-9_.\-/:@#?=&%{}~]+$/i.test(t) && !/\s/.test(t) && !/[A-ZÀ-Ý][a-zà-ÿ]/.test(t))
     return false;
   if (/^[A-Z0-9_]+$/.test(t)) return false;

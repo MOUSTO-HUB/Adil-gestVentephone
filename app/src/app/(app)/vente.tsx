@@ -33,6 +33,7 @@ import {
 import { FUSEAU_PAR_DEFAUT } from '@/lib/documents';
 import { rechercherClients } from '@/lib/clients';
 import { type ArticlePanier, prixDuPanier, prochainNumeroFacture } from '@/lib/panier';
+import { useSecteur } from '@/lib/secteur';
 import { useSession } from '@/lib/session';
 import { useLecture, useSync } from '@/lib/sync/contexte';
 import { envoyerPhotosTroc } from '@/lib/photos-troc';
@@ -100,6 +101,7 @@ export default function Vente() {
   const [message, setMessage] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [troc, setTroc] = useState<FormulaireTroc | null>(null);
+  const { telephonie } = useSecteur().infos;
   const [credit, setCredit] = useState<FormulaireCredit | null>(null);
   const [infoPhotos, setInfoPhotos] = useState<string | null>(null);
   const [derniere, setDerniere] = useState<{
@@ -727,36 +729,41 @@ export default function Vente() {
             ['troc', 'Troc (reprise)', 'swap-horizontal', !!troc],
             ['credit', 'À crédit', 'calendar-outline', !!credit],
           ] as const
-        ).map(([cle, libelle, icone, actif]) => (
-          <Pressable
-            key={cle}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: actif }}
-            onPress={() => {
-              if (cle === 'remise') {
-                if (actif) {
-                  setRemise('');
-                  setAutorisation(null);
-                }
-                setAvecRemise(!actif);
-              } else if (cle === 'troc')
-                setTroc(
-                  actif ? null : formulaireTrocVide(Crypto.randomUUID(), Crypto.randomUUID()),
-                );
-              else setCredit(actif ? null : formulaireCreditVide(aujourdhui));
-            }}
-            style={[
-              styles.optionVente,
-              {
-                backgroundColor: actif ? c.bouton : c.carte,
-                borderColor: actif ? c.bouton : c.bordure,
-              },
-            ]}
-          >
-            <Ionicons name={icone} size={18} color={actif ? '#ffffff' : c.primaire} />
-            <Text style={{ color: actif ? '#ffffff' : c.texte, fontWeight: '600' }}>{libelle}</Text>
-          </Pressable>
-        ))}
+        )
+          // Troc : reprise d'un ancien téléphone, en téléphonie seulement.
+          .filter(([cle]) => cle !== 'troc' || telephonie)
+          .map(([cle, libelle, icone, actif]) => (
+            <Pressable
+              key={cle}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: actif }}
+              onPress={() => {
+                if (cle === 'remise') {
+                  if (actif) {
+                    setRemise('');
+                    setAutorisation(null);
+                  }
+                  setAvecRemise(!actif);
+                } else if (cle === 'troc')
+                  setTroc(
+                    actif ? null : formulaireTrocVide(Crypto.randomUUID(), Crypto.randomUUID()),
+                  );
+                else setCredit(actif ? null : formulaireCreditVide(aujourdhui));
+              }}
+              style={[
+                styles.optionVente,
+                {
+                  backgroundColor: actif ? c.bouton : c.carte,
+                  borderColor: actif ? c.bouton : c.bordure,
+                },
+              ]}
+            >
+              <Ionicons name={icone} size={18} color={actif ? '#ffffff' : c.primaire} />
+              <Text style={{ color: actif ? '#ffffff' : c.texte, fontWeight: '600' }}>
+                {libelle}
+              </Text>
+            </Pressable>
+          ))}
       </View>
 
       {avecRemise || remise.trim() ? (

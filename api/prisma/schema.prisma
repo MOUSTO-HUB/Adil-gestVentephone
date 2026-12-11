@@ -42,6 +42,12 @@ enum FormuleAbonnement {
   ANNUELLE
 }
 
+/// Métier du commerce (packages/commun/src/secteurs.ts) : sous-domaine, catalogue, modules.
+enum SecteurActivite {
+  TELEPHONIE
+  LIBRAIRIE
+}
+
 enum TypeProduit {
   TELEPHONE
   ACCESSOIRE
@@ -247,6 +253,8 @@ model Commerce {
   adresse           String?
   /// Code de la monnaie des montants (GNF par défaut).
   monnaie           String         @default("GNF")
+  /// Métier : choisit le sous-domaine, le catalogue de départ et les modules (IMEI, troc…).
+  secteur           SecteurActivite @default(TELEPHONIE)
   /// Indicatif ajouté aux numéros saisis sans indicatif.
   indicatif         String         @default("+224")
   fuseau            String         @default("Africa/Conakry")

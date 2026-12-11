@@ -22,6 +22,7 @@ import {
   type Session,
 } from './api';
 import { preuveAppareil } from './cle-appareil';
+import { SECTEUR_A_VERIFIER } from './secteur-site';
 import { creerPinLocal, pinCorrect, type PinLocal } from './pin-local';
 import { CLES, effacer, ecrire, lire } from './stockage';
 
@@ -257,6 +258,7 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
             appareil: { nom: nomAppareil(), plateforme: plateforme() },
             preuve,
             ...(codeAppareil?.trim() ? { codeAppareil: codeAppareil.trim() } : {}),
+            ...(SECTEUR_A_VERIFIER ? { secteur: SECTEUR_A_VERIFIER } : {}),
           },
         });
         await ecrire(CLES.appareilCertifie, session.appareilId);

@@ -1,14 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
+  adresseSecteur,
   FORMULES_ABONNEMENT,
   type FormuleAbonnement,
   formaterMontant,
   GRACE_JOURS,
+  INFOS_SECTEURS,
   LIBELLES_FORMULES,
   LIBELLES_MOYENS,
   LIBELLES_ROLES,
   libelleMonnaie,
   type Role,
+  type Secteur,
 } from '@gestvente/commun';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -16,6 +19,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/texte';
 import { Choix } from '@/components/choix';
 import { ChoixMonnaie } from '@/components/choix-monnaie';
+import { ChoixSecteur } from '@/components/choix-secteur';
 import { BadgeAbonnement, BadgeStatut, dateCourte } from '@/components/plateforme';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';
 import { messageErreur, type Options } from '@/lib/api';
@@ -198,6 +202,24 @@ export default function FicheCommercant() {
       `/commerces/${id}/monnaie`,
       { methode: 'PATCH', corps: { monnaie } },
       `Monnaie : ${libelleMonnaie(monnaie)}. Elle s’applique sur les appareils à la prochaine connexion ou au prochain déverrouillage.`,
+    );
+  };
+
+  const secteur = commerce.secteur ?? 'TELEPHONIE';
+  const changerSecteur = async (nouveau: Secteur) => {
+    if (nouveau === secteur) return;
+    if (
+      !(await confirmer(
+        `Passer ce commerce en « ${INFOS_SECTEURS[nouveau].libelle} » ? Ses comptes se connecteront sur ${adresseSecteur(nouveau)} (nouvelle autorisation des appareils). Rien n’est effacé.`,
+        'Changer',
+      ))
+    )
+      return;
+    await agir(
+      'secteur',
+      `/commerces/${id}/secteur`,
+      { methode: 'PATCH', corps: { secteur: nouveau } },
+      `Métier : ${INFOS_SECTEURS[nouveau].libelle}. Site : ${adresseSecteur(nouveau)}.`,
     );
   };
 
@@ -490,6 +512,17 @@ export default function FicheCommercant() {
         />
       </Carte>
 
+      <Carte titre="Métier du commerce" icone="storefront-outline">
+        <Texte discret>
+          {`${INFOS_SECTEURS[secteur].libelle} : site ${adresseSecteur(secteur)}, modules et catalogue de départ du métier.`}
+        </Texte>
+        <ChoixSecteur
+          libelle="Changer le métier"
+          valeur={secteur}
+          surChoix={(s) => void changerSecteur(s)}
+        />
+      </Carte>
+
       <Carte titre="Monnaie du commerce" icone="cash-outline">
         <Texte discret>
           Monnaie des prix, des ventes, des factures et des messages :{' '}
@@ -505,8 +538,11 @@ export default function FicheCommercant() {
 
       <Carte titre="Catalogue de base" icone="phone-portrait">
         <Texte discret>
-          Téléphones et accessoires courants (sans photo ni prix : le commerçant saisit ses prix et
-          quantités). Les articles déjà présents ou modifiés par le commerçant ne sont pas touchés.
+          {secteur === 'TELEPHONIE'
+            ? 'Téléphones et accessoires courants'
+            : 'Articles courants du métier'}{' '}
+          (sans photo ni prix : le commerçant saisit ses prix et quantités). Les articles déjà
+          présents ou modifiés par le commerçant ne sont pas touchés.
         </Texte>
         <Bouton
           titre="Installer les articles manquants"

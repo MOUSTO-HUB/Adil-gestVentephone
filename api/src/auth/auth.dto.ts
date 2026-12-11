@@ -1,7 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsOptional, IsString, Length, Matches, ValidateNested } from 'class-validator';
-import type { EtatAbonnement, ParametresRappels } from '@gestvente/commun';
+import {
+  SECTEURS,
+  type EtatAbonnement,
+  type ParametresRappels,
+  type Secteur,
+} from '@gestvente/commun';
 import { PreuveAppareilDto } from '../certificats/certificats.dto.js';
 import { Role } from '../generated/prisma/enums.js';
 
@@ -51,6 +56,15 @@ export class ConnexionDto {
   @IsString()
   @Length(0, 20)
   codeAppareil?: string;
+
+  @ApiPropertyOptional({
+    enum: SECTEURS,
+    description:
+      'Métier du site utilisé (sous-domaine) : un compte d’un autre métier est renvoyé vers son site.',
+  })
+  @IsOptional()
+  @IsIn(SECTEURS)
+  secteur?: Secteur;
 }
 
 export class RafraichissementDto {
@@ -130,6 +144,11 @@ export class CommerceResumeDto {
   @ApiProperty() id: string;
   @ApiProperty() nom: string;
   @ApiProperty({ example: 'GNF' }) monnaie: string;
+  @ApiProperty({
+    enum: SECTEURS,
+    description: 'Métier du commerce : nom de l’application et modules affichés.',
+  })
+  secteur: Secteur;
   @ApiProperty({ example: '+224' }) indicatif: string;
   @ApiProperty({ example: 'Africa/Conakry', description: 'Fuseau des dates imprimées.' })
   fuseau: string;

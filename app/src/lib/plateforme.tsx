@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import type { EtatAbonnement, FormuleAbonnement } from '@gestvente/commun';
+import type { EtatAbonnement, FormuleAbonnement, Secteur } from '@gestvente/commun';
 import { appeler, ErreurApi, type Options } from './api';
 import { preuveAppareil } from './cle-appareil';
 import { nomAppareil, plateforme } from './session';
@@ -181,6 +181,8 @@ export interface ResumeCommerce {
   id: string;
   nom: string;
   telephone: string;
+  /** Métier (absent avant les métiers : téléphonie). */
+  secteur?: Secteur;
   statut: StatutCommerce;
   motifStatut: string | null;
   abonnementJusquAu: string | null;
@@ -203,6 +205,7 @@ export interface DetailCommerce {
   adresse: string | null;
   /** Monnaie des prix et des ventes (GNF, XOF, USD, EUR). */
   monnaie: string;
+  secteur?: Secteur;
   statut: StatutCommerce;
   motifStatut: string | null;
   abonnementJusquAu: string | null;

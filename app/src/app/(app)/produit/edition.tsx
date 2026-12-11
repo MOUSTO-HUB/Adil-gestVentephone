@@ -14,6 +14,7 @@ import { Choix } from '@/components/choix';
 import { Scanner, scannerDisponible } from '@/components/scanner';
 import { Bouton, Carte, Champ, Ecran, ListeDeroulante, Message, Texte } from '@/components/ui';
 import { numeroAchat, prochainNumeroAchat } from '@/lib/achats';
+import { useSecteur } from '@/lib/secteur';
 import { useSession } from '@/lib/session';
 import { useLecture, useSync } from '@/lib/sync/contexte';
 
@@ -84,7 +85,9 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
   const { boutique, profil } = useSession();
   const { enregistrer, base } = useSync();
   const p = donnees.produit;
-  const [type, setType] = useState<Type>(p?.type ?? 'TELEPHONE');
+  // Hors téléphonie : tout se vend en quantité, sans IMEI, modèle ni garantie.
+  const { telephonie } = useSecteur().infos;
+  const [type, setType] = useState<Type>(p?.type ?? (telephonie ? 'TELEPHONE' : 'ACCESSOIRE'));
   const [categories, setCategories] = useState(donnees.categories);
   const [marques, setMarques] = useState(donnees.marques);
   const [modeles, setModeles] = useState(donnees.modeles);
@@ -100,7 +103,7 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
   const [couleur, setCouleur] = useState(p?.couleur ?? '');
   const [etat, setEtat] = useState<'NEUF' | 'OCCASION'>(p?.etat ?? 'NEUF');
   const [codeBarres, setCodeBarres] = useState(p?.codeBarres ?? '');
-  const [garantie, setGarantie] = useState(texte(p?.garantieMois ?? (p ? 0 : 6)));
+  const [garantie, setGarantie] = useState(texte(p?.garantieMois ?? (p || !telephonie ? 0 : 6)));
   const [prixAchat, setPrixAchat] = useState(texte(p?.prixAchat));
   const [prixDetail, setPrixDetail] = useState(texte(p?.prixDetail));
   const [prixGros, setPrixGros] = useState(texte(p?.prixGros));
@@ -286,7 +289,7 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
 
   return (
     <Ecran titre={p ? 'Modifier la fiche' : 'Nouveau produit'} enHaut>
-      {!p ? (
+      {!telephonie ? null : !p ? (
         <Choix
           libelle="Type"
           options={[
@@ -313,7 +316,7 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
         surAjout={(n) => ajouter('CATEGORIE', n)}
       />
       <Choix
-        libelle="Marque"
+        libelle={telephonie ? 'Marque' : 'Marque ou éditeur'}
         options={marques}
         valeurs={marqueId ? [marqueId] : []}
         aucun="Sans marque"
@@ -333,8 +336,18 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
           surAjout={(n) => ajouter('MODELE', n)}
         />
       ) : null}
-      <Champ libelle="Capacité" value={capacite} onChangeText={setCapacite} placeholder="128 Go" />
-      <Champ libelle="Couleur" value={couleur} onChangeText={setCouleur} placeholder="Noir" />
+      <Champ
+        libelle={telephonie ? 'Capacité' : 'Taille ou format'}
+        value={capacite}
+        onChangeText={setCapacite}
+        placeholder={telephonie ? '128 Go' : 'XL, grand format'}
+      />
+      <Champ
+        libelle="Couleur"
+        value={couleur}
+        onChangeText={setCouleur}
+        placeholder={telephonie ? 'Noir' : 'Blanc'}
+      />
       <Champ
         libelle="Nom affiché"
         value={nomAffiche}
@@ -367,12 +380,14 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
           onPress={() => setScanner(true)}
         />
       ) : null}
-      <Champ
-        libelle="Garantie (mois)"
-        value={garantie}
-        onChangeText={setGarantie}
-        keyboardType="number-pad"
-      />
+      {telephonie ? (
+        <Champ
+          libelle="Garantie (mois)"
+          value={garantie}
+          onChangeText={setGarantie}
+          keyboardType="number-pad"
+        />
+      ) : null}
       <Champ
         libelle="Prix d’achat"
         value={prixAchat}
@@ -397,7 +412,7 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
         onChangeText={setSeuilGros}
         keyboardType="number-pad"
       />
-      {type === 'ACCESSOIRE' ? (
+      {type === 'ACCESSOIRE' && telephonie ? (
         <Choix
           libelle="Compatible avec"
           options={modeles.map((m) => ({ id: m.id, nom: `${m.marque} ${m.nom}` }))}
@@ -419,7 +434,7 @@ function Formulaire({ donnees }: { donnees: Donnees }) {
         <Carte titre="Stock de départ (facultatif)" icone="cube">
           <Texte discret>
             Quantité déjà en boutique : un bon d’achat reçu est créé avec le prix d’achat ci-dessus.
-            Les IMEI ne sont pas obligatoires.
+            {telephonie ? ' Les IMEI ne sont pas obligatoires.' : ''}
           </Texte>
           <Champ
             libelle="Quantité en stock"

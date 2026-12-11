@@ -23,6 +23,7 @@ export * from './rappels.js';
 export * from './rapports.js';
 export * from './retours.js';
 export * from './roles.js';
+export * from './secteurs.js';
 export * from './sync/conflits.js';
 export * from './sync/entites.js';
 export * from './sync/operations.js';

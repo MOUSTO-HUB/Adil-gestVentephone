@@ -1,5 +1,12 @@
-import { type CodeMonnaie, libelleMonnaie, normaliserTelephone } from '@gestvente/commun';
+import {
+  adresseSecteur,
+  type CodeMonnaie,
+  libelleMonnaie,
+  normaliserTelephone,
+  type Secteur,
+} from '@gestvente/commun';
 import { ChoixMonnaie } from '@/components/choix-monnaie';
+import { ChoixSecteur } from '@/components/choix-secteur';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Bouton, Carte, Champ, Ecran, Message, Texte } from '@/components/ui';
@@ -23,6 +30,7 @@ export default function NouveauCommercant() {
   const [identifiant, setIdentifiant] = useState('');
   const [abonnement, setAbonnement] = useState('');
   const [monnaie, setMonnaie] = useState<CodeMonnaie>('GNF');
+  const [secteur, setSecteur] = useState<Secteur>('TELEPHONIE');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [cree, setCree] = useState<Cree | null>(null);
@@ -55,6 +63,7 @@ export default function NouveauCommercant() {
             identifiant: identifiant.trim(),
             abonnementJusquAu: jusquAu,
             monnaie,
+            secteur,
           },
         }),
       );
@@ -73,6 +82,7 @@ export default function NouveauCommercant() {
           texte={`Boutique ouverte et catalogue de base installé (${cree.produits} articles, sans photo ni prix : le commerçant saisit ses prix et quantités en ${libelleMonnaie(monnaie)}).`}
         />
         <Carte titre="Accès du propriétaire" icone="key">
+          <Texte>Adresse : {adresseSecteur(secteur)}</Texte>
           <Texte>Identifiant : {cree.identifiant}</Texte>
           <Texte gras>Mot de passe provisoire : {cree.motDePasse}</Texte>
           <Texte discret>
@@ -110,6 +120,7 @@ export default function NouveauCommercant() {
           keyboardType="phone-pad"
           placeholder="620 00 00 00"
         />
+        <ChoixSecteur libelle="Métier (site et modules)" valeur={secteur} surChoix={setSecteur} />
         <ChoixMonnaie
           libelle="Monnaie des prix et des ventes"
           valeur={monnaie}

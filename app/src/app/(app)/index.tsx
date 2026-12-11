@@ -7,6 +7,7 @@ import { caisseOuverte } from '@/lib/caisse-session';
 import { nombreSansPrix } from '@/lib/catalogue';
 import { useCompteurs } from '@/lib/compteurs';
 import { useSession } from '@/lib/session';
+import { useSecteur } from '@/lib/secteur';
 import { useLecture, useSync } from '@/lib/sync/contexte';
 import { useCouleurs } from '@/lib/theme';
 
@@ -27,6 +28,8 @@ export default function Accueil() {
     rafraichirProfil().catch(() => undefined);
   }, [rafraichirProfil]);
 
+  // Téléphonie : stock des téléphones ; autres métiers : tous les articles.
+  const { telephonie } = useSecteur().infos;
   const jour = useLecture(
     async (base) => {
       const minuit = new Date();
@@ -38,11 +41,11 @@ export default function Accueil() {
         [boutiqueId, minuit.toISOString(), gestion ? 1 : 0, profil?.id ?? ''],
       );
       const telephones = await base.premier<{ nombre: number }>(
-        // Stock des téléphones, avec ou sans IMEI enregistré.
+        // Stock des téléphones (avec ou sans IMEI), ou de tous les articles hors téléphonie.
         `SELECT COALESCE(SUM(MAX(s.quantite, 0)), 0) AS nombre FROM stock s
            JOIN produit p ON p.id = s.produitId
-          WHERE s.boutiqueId = ? AND p.type = 'TELEPHONE'`,
-        [boutiqueId],
+          WHERE s.boutiqueId = ? AND (? = 0 OR p.type = 'TELEPHONE')`,
+        [boutiqueId, telephonie ? 1 : 0],
       );
       return {
         ventes: ventes?.nombre ?? 0,
@@ -52,7 +55,7 @@ export default function Accueil() {
         sansPrix: gestion ? await nombreSansPrix(base, boutiqueId) : 0,
       };
     },
-    [boutiqueId, profil?.id, gestion],
+    [boutiqueId, profil?.id, gestion, telephonie],
   );
   if (!profil || !boutique) return null;
   const monnaie = profil.commerce.monnaie;
@@ -106,10 +109,10 @@ export default function Accueil() {
           compact
         />
         <Indicateur
-          libelle="Téléphones"
+          libelle={telephonie ? 'Téléphones' : 'Articles'}
           valeur={String(jour?.telephones ?? 0)}
           detail={n.stockBas ? `${n.stockBas} en stock bas` : 'en stock'}
-          icone="phone-portrait"
+          icone={telephonie ? 'phone-portrait' : 'cube'}
           couleur={n.stockBas ? c.alerte : c.primaire}
           compact
         />

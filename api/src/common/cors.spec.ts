@@ -14,3 +14,26 @@ describe('optionsCors', () => {
     expect(optionsCors('').origin).toEqual([]);
   });
 });
+
+describe('optionsCors : sous-domaines des métiers', () => {
+  const accepte = (origine: string) =>
+    (
+      optionsCors('https://*.adil-groupe.com, https://app.exemple.com').origin as (
+        string | RegExp
+      )[]
+    ).some((o) => (typeof o === 'string' ? o === origine : o.test(origine)));
+
+  it('accepte chaque sous-domaine d’un niveau, en https', () => {
+    expect(accepte('https://phone.adil-groupe.com')).toBe(true);
+    expect(accepte('https://librairie.adil-groupe.com')).toBe(true);
+    expect(accepte('https://app.exemple.com')).toBe(true);
+  });
+
+  it('refuse les autres adresses', () => {
+    expect(accepte('http://phone.adil-groupe.com')).toBe(false);
+    expect(accepte('https://adil-groupe.com')).toBe(false);
+    expect(accepte('https://a.b.adil-groupe.com')).toBe(false);
+    expect(accepte('https://phone.adil-groupe.com.pirate.net')).toBe(false);
+    expect(accepte('https://pirate-adil-groupe.com')).toBe(false);
+  });
+});

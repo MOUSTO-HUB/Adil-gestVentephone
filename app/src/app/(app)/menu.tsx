@@ -5,6 +5,7 @@ import { useCompteurs } from '@/lib/compteurs';
 import { confirmer } from '@/lib/confirmer';
 import { useSession } from '@/lib/session';
 import { useSync } from '@/lib/sync/contexte';
+import { useSecteur } from '@/lib/secteur';
 import { useCouleurs } from '@/lib/theme';
 import { VERSION_SITE, versionCourte } from '@/lib/version';
 
@@ -14,6 +15,8 @@ export default function Menu() {
   const { profil, boutique, choisirBoutique, verrouiller, deconnexion } = useSession();
   const { etat } = useSync();
   const n = useCompteurs();
+  // IMEI, troc, reprise et garantie : boutiques de téléphones seulement.
+  const { telephonie } = useSecteur().infos;
   if (!profil || !boutique) return null;
   const proprietaire = profil.role === 'PROPRIETAIRE';
   const aller = (chemin: Parameters<typeof router.push>[0]) => () => router.push(chemin);
@@ -81,31 +84,35 @@ export default function Menu() {
         />
       </Grille>
 
-      <Section titre="Troc (reprise de téléphone)" icone="swap-horizontal" />
-      <Grille>
-        <GrandeTuile
-          petite
-          titre="Trocs"
-          icone="swap-horizontal"
-          couleur={c.accent}
-          onPress={aller('/trocs')}
-        />
-        <GrandeTuile
-          petite
-          titre="Volés (IMEI)"
-          icone="warning"
-          couleur={c.danger}
-          onPress={aller('/imei-signales')}
-        />
-        {proprietaire ? (
-          <GrandeTuile
-            petite
-            titre="Prix reprise"
-            icone="pricetags"
-            onPress={aller('/grille-reprise')}
-          />
-        ) : null}
-      </Grille>
+      {telephonie ? (
+        <>
+          <Section titre="Troc (reprise de téléphone)" icone="swap-horizontal" />
+          <Grille>
+            <GrandeTuile
+              petite
+              titre="Trocs"
+              icone="swap-horizontal"
+              couleur={c.accent}
+              onPress={aller('/trocs')}
+            />
+            <GrandeTuile
+              petite
+              titre="Volés (IMEI)"
+              icone="warning"
+              couleur={c.danger}
+              onPress={aller('/imei-signales')}
+            />
+            {proprietaire ? (
+              <GrandeTuile
+                petite
+                titre="Prix reprise"
+                icone="pricetags"
+                onPress={aller('/grille-reprise')}
+              />
+            ) : null}
+          </Grille>
+        </>
+      ) : null}
 
       <Section titre="Stock et marchandise" icone="cube" />
       <Grille>
@@ -116,14 +123,18 @@ export default function Menu() {
           onPress={aller('/stock')}
           badge={n.stockBas}
         />
-        <GrandeTuile petite titre="Chercher IMEI" icone="barcode" onPress={aller('/imei')} />
-        <GrandeTuile
-          petite
-          titre="Garantie"
-          icone="shield-checkmark"
-          couleur={c.succes}
-          onPress={aller('/garantie')}
-        />
+        {telephonie ? (
+          <>
+            <GrandeTuile petite titre="Chercher IMEI" icone="barcode" onPress={aller('/imei')} />
+            <GrandeTuile
+              petite
+              titre="Garantie"
+              icone="shield-checkmark"
+              couleur={c.succes}
+              onPress={aller('/garantie')}
+            />
+          </>
+        ) : null}
         <GrandeTuile
           petite
           titre="Transferts"

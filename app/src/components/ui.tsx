@@ -17,6 +17,7 @@ import { Text as TexteBrut } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBasculerApparence } from '@/lib/apparence';
 import { texteClair } from '@/lib/erreurs';
+import { ICONES_SECTEUR, useSecteur } from '@/lib/secteur';
 import { useSession } from '@/lib/session';
 import { useLangue } from '@/lib/langue/langue';
 import { ombre, useCouleurs, useMode } from '@/lib/theme';
@@ -104,14 +105,18 @@ export function BoutonVerrou({ couleur }: { couleur?: string }) {
 /** Logo de l'application (écrans de connexion et de code PIN). */
 export function Logo() {
   const c = useCouleurs();
+  const { secteur, infos } = useSecteur();
+  // Dernier mot du nom en couleur : « Gestion vente Phone », « Gestion vente Librairie ».
+  const mots = infos.nomApplication.split(' ');
+  const dernier = mots.pop();
   return (
     <View style={styles.logo}>
       <View style={[styles.pastilleLogo, { backgroundColor: c.enTete }]}>
-        <Ionicons name="phone-portrait" size={34} color={c.accent} />
+        <Ionicons name={ICONES_SECTEUR[secteur]} size={34} color={c.accent} />
       </View>
-      <Text style={[styles.nomLogo, { color: c.texte }]}>
-        Gestion vente <Text style={{ color: c.primaire }}>Phone</Text>
-      </Text>
+      <TexteBrut style={[styles.nomLogo, { color: c.texte }]}>
+        {mots.join(' ')} <TexteBrut style={{ color: c.primaire }}>{dernier}</TexteBrut>
+      </TexteBrut>
     </View>
   );
 }

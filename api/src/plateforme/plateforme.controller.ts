@@ -24,6 +24,8 @@ import {
   type CodeMonnaie,
   FORMULES_ABONNEMENT,
   type FormuleAbonnement,
+  SECTEURS,
+  type Secteur,
 } from '@gestvente/commun';
 import {
   IsBoolean,
@@ -110,6 +112,20 @@ class NouveauCommerceDto {
     message: 'Monnaie inconnue : choisissez-la dans la liste (code ISO, ex. XOF, NGN, GHS).',
   })
   monnaie?: CodeMonnaie;
+  @ApiPropertyOptional({
+    enum: SECTEURS,
+    description:
+      'Métier du commerce : sous-domaine, catalogue de départ, modules (téléphonie par défaut).',
+  })
+  @IsOptional()
+  @IsIn(SECTEURS, { message: 'Métier inconnu : choisissez-le dans la liste.' })
+  secteur?: Secteur;
+}
+
+class SecteurDto {
+  @ApiProperty({ enum: SECTEURS, example: 'LIBRAIRIE' })
+  @IsIn(SECTEURS, { message: 'Métier inconnu : choisissez-le dans la liste.' })
+  secteur: Secteur;
 }
 
 class MonnaieDto {
@@ -280,6 +296,19 @@ export class PlateformeController {
     @Body() dto: MonnaieDto,
   ): Promise<void> {
     await this.plateforme.changerMonnaie(c, id, dto.monnaie);
+  }
+
+  @Patch('commerces/:id/secteur')
+  @Public()
+  @UseGuards(ConcepteurGuard)
+  @ApiBearerAuth()
+  @HttpCode(204)
+  async secteur(
+    @ConcepteurCourant() c: ConcepteurConnecte,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SecteurDto,
+  ): Promise<void> {
+    await this.plateforme.changerSecteur(c, id, dto.secteur);
   }
 
   @Patch('commerces/:id/abonnement')

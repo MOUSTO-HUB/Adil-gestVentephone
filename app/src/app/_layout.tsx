@@ -2,6 +2,7 @@ import { Stack, ThemeProvider, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { MarqueSite } from '@/components/marque-site';
 import { BandeauMiseAJour } from '@/components/mise-a-jour';
 import { FournisseurApparence } from '@/lib/apparence';
 import { FournisseurLangue } from '@/lib/langue/langue';
@@ -41,6 +42,7 @@ function Navigation() {
         return false;
       }}
     >
+      <MarqueSite />
       <View
         style={{ flex: 1 }}
         pointerEvents={verrouSurEcran ? 'none' : 'auto'}

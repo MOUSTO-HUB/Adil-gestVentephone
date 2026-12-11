@@ -18,6 +18,8 @@ import {
   prolongation,
   type CodeMonnaie,
   MONNAIE_PAR_DEFAUT,
+  type Secteur,
+  SECTEUR_PAR_DEFAUT,
 } from '@gestvente/commun';
 import { hash, verify } from '@node-rs/argon2';
 import { ACTIONS_AUDIT, AuditService } from '../audit/audit.service.js';
@@ -54,6 +56,7 @@ export interface NouveauCommerce {
   identifiant: string;
   abonnementJusquAu?: string;
   monnaie?: CodeMonnaie;
+  secteur?: Secteur;
 }
 
 export interface NouveauPaiement {
@@ -189,6 +192,7 @@ export class PlateformeService {
         id: c.id,
         nom: c.nom,
         telephone: c.telephone,
+        secteur: c.secteur,
         statut: c.statut,
         motifStatut: c.motifStatut,
         abonnementJusquAu: c.abonnementJusquAu?.toISOString() ?? null,
@@ -233,6 +237,7 @@ export class PlateformeService {
       telephone: commerce.telephone,
       adresse: commerce.adresse,
       monnaie: commerce.monnaie,
+      secteur: commerce.secteur,
       statut: commerce.statut,
       motifStatut: commerce.motifStatut,
       abonnementJusquAu: commerce.abonnementJusquAu?.toISOString() ?? null,
@@ -292,6 +297,7 @@ export class PlateformeService {
             essaiJusquAu: essai,
             abonnementJusquAu: d.abonnementJusquAu ? new Date(d.abonnementJusquAu) : essai,
             monnaie: d.monnaie ?? MONNAIE_PAR_DEFAUT,
+            secteur: d.secteur ?? SECTEUR_PAR_DEFAUT,
           },
         });
         const boutique = await tx.boutique.create({
@@ -368,6 +374,25 @@ export class PlateformeService {
       commerceId: id,
       action: ACTIONS_AUDIT.PLATEFORME_MONNAIE,
       details: { concepteur: concepteur.nom, avant: avant.monnaie, apres: monnaie },
+    });
+  }
+
+  /**
+   * Métier du commerce : son sous-domaine, ses modules et son catalogue de départ (le
+   * catalogue déjà installé reste ; « Installer le catalogue » ajoute celui du métier).
+   */
+  async changerSecteur(concepteur: ConcepteurConnecte, id: string, secteur: Secteur) {
+    const avant = await this.prisma.commerce.findUnique({
+      where: { id },
+      select: { secteur: true },
+    });
+    if (!avant) throw new NotFoundException('Commerce introuvable.');
+    if (avant.secteur === secteur) return;
+    await this.prisma.commerce.update({ where: { id }, data: { secteur } });
+    await this.audit.journaliser({
+      commerceId: id,
+      action: ACTIONS_AUDIT.PLATEFORME_SECTEUR,
+      details: { concepteur: concepteur.nom, avant: avant.secteur, apres: secteur },
     });
   }
 

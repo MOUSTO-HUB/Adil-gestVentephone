@@ -5,7 +5,14 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { erreurNouveauPin, etatAbonnement, ordreFacture } from '@gestvente/commun';
+import {
+  adresseSecteur,
+  erreurNouveauPin,
+  etatAbonnement,
+  INFOS_SECTEURS,
+  ordreFacture,
+  type Secteur,
+} from '@gestvente/commun';
 import { hash, verify } from '@node-rs/argon2';
 import { ACTIONS_AUDIT, AuditService } from '../audit/audit.service.js';
 import { CertificatsService, type PreuveAppareil } from '../certificats/certificats.service.js';
@@ -57,6 +64,7 @@ export class AuthService {
     appareil: AppareilDto,
     preuve?: PreuveAppareil,
     codeAppareil?: string,
+    secteurSite?: Secteur,
   ): Promise<SessionDto> {
     const identifiant = normaliserIdentifiant(identifiantSaisi);
     await this.limiteur.verifier(LIMITES.connexionIdentifiant, identifiant);
@@ -82,6 +90,15 @@ export class AuthService {
     });
     const refus = refusCommerce(commerce);
     if (refus) throw new ForbiddenException(refus);
+    // Chaque métier a son site : avant l'appareil (qui serait enregistré au mauvais site).
+    if (secteurSite && secteurSite !== commerce.secteur) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        error: 'Forbidden',
+        code: 'AUTRE_SECTEUR',
+        message: `Ce compte appartient à un commerce « ${INFOS_SECTEURS[commerce.secteur].libelle} » : connectez-vous sur ${adresseSecteur(commerce.secteur)}.`,
+      });
+    }
     // Appareil reconnu (clé enregistrée), sinon code d'autorisation ou premier appareil.
     const certificat = await this.certificats.controlerConnexion(
       { type: 'UTILISATEUR', id: compte.id, commerceId: compte.commerceId },
@@ -193,6 +210,7 @@ export class AuthService {
         id: commerce.id,
         nom: commerce.nom,
         monnaie: commerce.monnaie,
+        secteur: commerce.secteur,
         indicatif: commerce.indicatif,
         fuseau: commerce.fuseau,
         remiseMaxVendeur: commerce.remiseMaxVendeur,
