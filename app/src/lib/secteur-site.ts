@@ -2,7 +2,7 @@ import { estSecteur, type Secteur, SECTEUR_PAR_DEFAUT, secteurDuDomaine } from '
 import { Platform } from 'react-native';
 
 /**
- * Métier du site, d'après son sous-domaine (librairie.adil-groupe.com → LIBRAIRIE).
+ * Métier du site, d'après son sous-domaine (glibrairie.adil-groupe.com → LIBRAIRIE).
  * Ancien domaine, localhost ou application mobile : EXPO_PUBLIC_SECTEUR, sinon téléphonie.
  * En développement, « ?secteur=LIBRAIRIE » dans l'adresse essaie un autre métier.
  */

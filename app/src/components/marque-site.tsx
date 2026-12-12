@@ -5,7 +5,7 @@ import { useSecteur } from '@/lib/secteur';
 
 /**
  * Site web : nom de l'onglet, description et fiche d'installation (manifeste) du métier
- * (« Gestion vente Librairie » sur librairie.adil-groupe.com). Téléphonie : manifest.json ;
+ * (« Gestion vente Librairie » sur glibrairie.adil-groupe.com). Téléphonie : manifest.json ;
  * autres métiers : manifest-<sous-domaine>.json (app/public).
  */
 export function MarqueSite() {

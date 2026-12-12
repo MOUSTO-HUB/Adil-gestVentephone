@@ -109,7 +109,7 @@ describe('Métiers : téléphonie, librairie… (e2e)', () => {
     const refus = await connexionSurSite('TELEPHONIE');
     expect(refus.status).toBe(403);
     expect(refus.body.code).toBe('AUTRE_SECTEUR');
-    expect(refus.body.message).toContain('https://librairie.adil-groupe.com');
+    expect(refus.body.message).toContain('https://glibrairie.adil-groupe.com');
     // Aucun appareil enregistré pour ce refus.
     expect(await prisma.appareil.count({ where: { commerceId } })).toBe(0);
 

@@ -1,7 +1,7 @@
 /**
  * Types de commerce (secteurs d'activité) servis par la plateforme. Un seul code, une seule
  * API, une seule base : le secteur du commerce choisit son nom d'application, son
- * sous-domaine (phone.adil-groupe.com, librairie.adil-groupe.com…), son catalogue de départ
+ * sous-domaine (gphone.adil-groupe.com, glibrairie.adil-groupe.com…), son catalogue de départ
  * et les modules propres au métier (IMEI, troc, reprise : téléphonie seulement).
  *
  * Nouveau métier : ajouter une entrée ici, la valeur à l'enum `SecteurActivite` du schéma
@@ -35,7 +35,7 @@ export const INFOS_SECTEURS: Record<Secteur, InfosSecteur> = {
     libelle: 'Téléphonie',
     nomApplication: 'Gestion vente Phone',
     nomCourt: 'Gestion vente',
-    sousDomaine: 'phone',
+    sousDomaine: 'gphone',
     description:
       'Ventes, stock IMEI, caisse et rapports d’une boutique de téléphones, même hors ligne.',
     telephonie: true,
@@ -44,7 +44,7 @@ export const INFOS_SECTEURS: Record<Secteur, InfosSecteur> = {
     libelle: 'Librairie et articles religieux',
     nomApplication: 'Gestion vente Librairie',
     nomCourt: 'Librairie',
-    sousDomaine: 'librairie',
+    sousDomaine: 'glibrairie',
     description:
       'Ventes, stock, caisse et rapports d’une librairie et boutique d’articles religieux, même hors ligne.',
     telephonie: false,
@@ -58,7 +58,7 @@ export const infosSecteur = (secteur: string | null | undefined): InfosSecteur =
   INFOS_SECTEURS[estSecteur(secteur) ? secteur : SECTEUR_PAR_DEFAUT];
 
 /**
- * Secteur d'un site d'après son adresse (« librairie.adil-groupe.com » → LIBRAIRIE).
+ * Secteur d'un site d'après son adresse (« glibrairie.adil-groupe.com » → LIBRAIRIE).
  * Adresse inconnue (ancien domaine, localhost) : null, le site garde le secteur par défaut.
  */
 export function secteurDuDomaine(hote: string | null | undefined): Secteur | null {
@@ -67,6 +67,6 @@ export function secteurDuDomaine(hote: string | null | undefined): Secteur | nul
   return SECTEURS.find((s) => INFOS_SECTEURS[s].sousDomaine === premier) ?? null;
 }
 
-/** Adresse du site d'un métier (https://librairie.adil-groupe.com). */
+/** Adresse du site d'un métier (https://glibrairie.adil-groupe.com). */
 export const adresseSecteur = (secteur: Secteur) =>
   `https://${INFOS_SECTEURS[secteur].sousDomaine}.${DOMAINE_GROUPE}`;

@@ -8,8 +8,8 @@ import {
 
 describe('secteurs', () => {
   it('reconnaît le métier par le sous-domaine', () => {
-    expect(secteurDuDomaine('phone.adil-groupe.com')).toBe('TELEPHONIE');
-    expect(secteurDuDomaine('LIBRAIRIE.adil-groupe.com')).toBe('LIBRAIRIE');
+    expect(secteurDuDomaine('gphone.adil-groupe.com')).toBe('TELEPHONIE');
+    expect(secteurDuDomaine('GLIBRAIRIE.adil-groupe.com')).toBe('LIBRAIRIE');
     // Ancien domaine ou poste de développement : secteur par défaut du site.
     expect(secteurDuDomaine('app.mondomaine.com')).toBeNull();
     expect(secteurDuDomaine('localhost')).toBeNull();
@@ -19,7 +19,7 @@ describe('secteurs', () => {
   it('chaque métier a un sous-domaine distinct et une adresse', () => {
     const sousDomaines = SECTEURS.map((s) => INFOS_SECTEURS[s].sousDomaine);
     expect(new Set(sousDomaines).size).toBe(SECTEURS.length);
-    expect(adresseSecteur('LIBRAIRIE')).toBe('https://librairie.adil-groupe.com');
+    expect(adresseSecteur('LIBRAIRIE')).toBe('https://glibrairie.adil-groupe.com');
   });
 
   it('secteur inconnu : téléphonie', () => {
