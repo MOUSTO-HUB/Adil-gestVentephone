@@ -1,11 +1,11 @@
 # Mise en production
 
 Ce guide installe GestVente Phone sur un serveur (VPS) : le site installable pour
-les ordinateurs, l'API, PostgreSQL, Redis et une sauvegarde chiffrée chaque nuit.
+les ordinateurs, l'API, MariaDB, Redis et une sauvegarde chiffrée chaque nuit.
 Les applications Android et iOS sont construites avec EAS (partie 7).
 
 ```text
-Internet ──► Caddy (HTTPS, 80/443) ──► /api/* ──► API NestJS ──► PostgreSQL
+Internet ──► Caddy (HTTPS, 80/443) ──► /api/* ──► API NestJS ──► MariaDB
                     │                                   └──────► Redis
                     └──► site installable (fichiers de l'export web)
 Sauvegarde : chaque nuit, base + photos chiffrées dans ./sauvegardes (14 jours)
@@ -49,7 +49,7 @@ cp deploy/production.env.example .env.prod
 ```
 
 Dans `.env.prod`, renseignez le domaine, l'adresse e-mail et générez chaque secret
-avec `openssl rand -base64 48` (`POSTGRES_PASSWORD`, `JWT_SECRET`, `SAUVEGARDE_CLE`).
+avec `openssl rand -base64 48` (`MARIADB_PASSWORD`, `JWT_SECRET`, `SAUVEGARDE_CLE`).
 
 > **Gardez `SAUVEGARDE_CLE` ailleurs que sur le serveur** (gestionnaire de mots de
 > passe) : sans elle, les sauvegardes ne peuvent pas être restaurées.
@@ -143,7 +143,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ## 9. Sauvegardes
 
 Chaque nuit (02:00 UTC par défaut), le service `sauvegarde` écrit dans
-`./sauvegardes` la base (`base-…dump.enc`) et les photos et justificatifs
+`./sauvegardes` la base (`base-…sql.gz.enc`, export `mariadb-dump`) et les photos et justificatifs
 (`fichiers-…tar.gz.enc`), chiffrés en AES-256, et supprime ceux de plus de 14 jours.
 
 ```bash
@@ -161,13 +161,13 @@ emporterait avec la base.
 
 ```bash
 source .env.prod
-F=sauvegardes/base-AAAAMMJJ-HHMMSS.dump.enc
-openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:SAUVEGARDE_CLE -in "$F" -out /tmp/base.dump
+F=sauvegardes/base-AAAAMMJJ-HHMMSS.sql.gz.enc
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:SAUVEGARDE_CLE -in "$F" -out /tmp/base.sql.gz
 docker compose -f docker-compose.prod.yml --env-file .env.prod stop api
-docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T postgres \
-  pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists < /tmp/base.dump
+gunzip -c /tmp/base.sql.gz | docker compose -f docker-compose.prod.yml --env-file .env.prod \
+  exec -T -e MYSQL_PWD="$MARIADB_PASSWORD" mariadb mariadb -u "$MARIADB_USER" "$MARIADB_DATABASE"
 docker compose -f docker-compose.prod.yml --env-file .env.prod start api
-rm /tmp/base.dump
+rm /tmp/base.sql.gz
 ```
 
 Pour les fichiers : déchiffrez `fichiers-….tar.gz.enc` de la même façon, puis

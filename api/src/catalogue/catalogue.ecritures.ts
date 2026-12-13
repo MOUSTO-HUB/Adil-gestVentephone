@@ -26,7 +26,8 @@ export interface ContexteCatalogue {
 const OK: Controle = { ok: true };
 const rejet = (motif: string): Controle => ({ ok: false, statut: 'REJETEE', motif });
 const ID_PRIS = rejet('Identifiant déjà utilisé.');
-const insensible = (valeur: string) => ({ equals: valeur, mode: 'insensitive' as const });
+// Comparaison sans majuscules ni accents : interclassement utf8mb4_unicode_ci de la base.
+const insensible = (valeur: string) => ({ equals: valeur });
 
 export async function enregistrerMarque(
   { tx, utilisateur, journal }: ContexteCatalogue,

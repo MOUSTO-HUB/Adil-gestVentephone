@@ -15,8 +15,7 @@
 import { existsSync } from 'node:fs';
 import { stdin, stdout } from 'node:process';
 import { hash } from '@node-rs/argon2';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client.js';
+import { clientPrismaAutonome } from '../prisma/client-autonome.js';
 import {
   expirationMotDePasse,
   identifiantProtege,
@@ -32,9 +31,7 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+const prisma = clientPrismaAutonome();
 
 /** Lignes envoyées par un script (pas de clavier) : lues une à une. */
 let lignesScript: string[] | null = null;

@@ -10,8 +10,7 @@ import { existsSync } from 'node:fs';
 import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
 import { hash } from '@node-rs/argon2';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client.js';
+import { clientPrismaAutonome } from '../prisma/client-autonome.js';
 
 for (const fichier of ['.env', '../.env']) {
   if (!process.env.DATABASE_URL && existsSync(fichier)) process.loadEnvFile(fichier);
@@ -21,9 +20,7 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+const prisma = clientPrismaAutonome();
 // Lecture ligne à ligne : fonctionne au clavier comme avec des réponses envoyées par un script.
 const question = createInterface({ input: stdin, terminal: false });
 const lignes = question[Symbol.asyncIterator]();

@@ -366,7 +366,8 @@ export class SyncService {
           },
         };
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+      // Lecture seule mais volumineuse (gros catalogues) : au-delà des 5 s par défaut.
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, timeout: 30_000 },
     );
   }
 

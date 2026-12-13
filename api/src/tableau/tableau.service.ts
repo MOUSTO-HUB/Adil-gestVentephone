@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   type ChiffresBoutique,
+  clePeriode,
   evolution,
   jourLocal,
   libellePeriode,
@@ -12,6 +13,7 @@ import {
 import ExcelJS from 'exceljs';
 import type { UtilisateurConnecte } from '../auth/auth.types.js';
 import { BOUTIQUE_OUVERTE } from '../auth/acces.regles.js';
+import { Prisma } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -20,14 +22,8 @@ export interface Periode {
   au: Date;
 }
 
-const n = (v: bigint | number | null | undefined) => Number(v ?? 0);
-
-/** Format de regroupement des dates en SQL, au fuseau du commerce. */
-const FORMATS: Record<Regroupement, string> = {
-  jour: 'YYYY-MM-DD',
-  semaine: 'IYYY-"S"IW',
-  mois: 'YYYY-MM',
-};
+/** Nombre d'un résultat SQL (BIGINT, DECIMAL des SUM de MariaDB, texte). */
+const n = (v: unknown) => Number(v ?? 0);
 
 /**
  * Tableau de bord consolidé : chiffres de chaque boutique en requêtes agrégées
@@ -59,25 +55,25 @@ export class TableauService {
     const ventes = await this.prisma.$queryRaw<
       { boutiqueId: string; nombre: number; ventes: bigint; cout: bigint }[]
     >`
-      SELECT v."boutiqueId", COUNT(DISTINCT v.id)::int AS nombre,
-             COALESCE(SUM(CASE WHEN v."sousTotal" > 0
-               THEN ROUND(l.total * (v."sousTotal" - v.remise)::numeric / v."sousTotal") ELSE 0 END), 0)::bigint AS ventes,
-             COALESCE(SUM(l."prixAchat" * l.quantite), 0)::bigint AS cout
-        FROM "Vente" v JOIN "LigneVente" l ON l."venteId" = v.id
-       WHERE v."commerceId" = ${commerceId} AND v."boutiqueId" = ANY(${ids}::text[])
-         AND v.statut = 'VALIDEE' AND v."dateVente" >= ${p.du} AND v."dateVente" < ${p.au}
-       GROUP BY v."boutiqueId"`;
+      SELECT v.boutiqueId, COUNT(DISTINCT v.id) AS nombre,
+             COALESCE(SUM(CASE WHEN v.sousTotal > 0
+               THEN ROUND(l.total * (v.sousTotal - v.remise) / v.sousTotal) ELSE 0 END), 0) AS ventes,
+             COALESCE(SUM(l.prixAchat * l.quantite), 0) AS cout
+        FROM Vente v JOIN LigneVente l ON l.venteId = v.id
+       WHERE v.commerceId = ${commerceId} AND v.boutiqueId IN (${Prisma.join(ids)})
+         AND v.statut = 'VALIDEE' AND v.dateVente >= ${p.du} AND v.dateVente < ${p.au}
+       GROUP BY v.boutiqueId`;
     const retours = await this.prisma.$queryRaw<
       { boutiqueId: string; montant: bigint; recupere: bigint }[]
     >`
-      SELECT r."boutiqueId", COALESCE(SUM(lr.montant), 0)::bigint AS montant,
-             COALESCE(SUM(CASE WHEN lr.destination <> 'REBUT' THEN lv."prixAchat" * lr.quantite ELSE 0 END), 0)::bigint AS recupere
-        FROM "Retour" r
-        JOIN "LigneRetour" lr ON lr."retourId" = r.id
-        JOIN "LigneVente" lv ON lv.id = lr."ligneVenteId"
-       WHERE r."commerceId" = ${commerceId} AND r."boutiqueId" = ANY(${ids}::text[])
-         AND r."dateRetour" >= ${p.du} AND r."dateRetour" < ${p.au}
-       GROUP BY r."boutiqueId"`;
+      SELECT r.boutiqueId, COALESCE(SUM(lr.montant), 0) AS montant,
+             COALESCE(SUM(CASE WHEN lr.destination <> 'REBUT' THEN lv.prixAchat * lr.quantite ELSE 0 END), 0) AS recupere
+        FROM Retour r
+        JOIN LigneRetour lr ON lr.retourId = r.id
+        JOIN LigneVente lv ON lv.id = lr.ligneVenteId
+       WHERE r.commerceId = ${commerceId} AND r.boutiqueId IN (${Prisma.join(ids)})
+         AND r.dateRetour >= ${p.du} AND r.dateRetour < ${p.au}
+       GROUP BY r.boutiqueId`;
     return new Map(
       ids.map((id) => {
         const v = ventes.find((x) => x.boutiqueId === id);
@@ -86,7 +82,7 @@ export class TableauService {
         const cout = n(v?.cout) - n(r?.recupere);
         return [
           id,
-          { chiffreAffaires, benefice: chiffreAffaires - cout, nombreVentes: v?.nombre ?? 0 },
+          { chiffreAffaires, benefice: chiffreAffaires - cout, nombreVentes: n(v?.nombre) },
         ];
       }),
     );
@@ -104,21 +100,21 @@ export class TableauService {
       await Promise.all([
         this.ventes(commerceId, ids, p),
         this.prisma.$queryRaw<{ boutiqueId: string; achat: bigint; vente: bigint }[]>`
-          SELECT a."boutiqueId", COALESCE(SUM(a."prixAchat"), 0)::bigint AS achat,
-                 COALESCE(SUM(COALESCE(a."prixRevente", pb."prixDetail", p."prixDetail")), 0)::bigint AS vente
-            FROM "Article" a JOIN "Produit" p ON p.id = a."produitId"
-            LEFT JOIN "PrixBoutique" pb ON pb."produitId" = a."produitId" AND pb."boutiqueId" = a."boutiqueId"
-           WHERE a."commerceId" = ${commerceId} AND a."boutiqueId" = ANY(${ids}::text[])
+          SELECT a.boutiqueId, COALESCE(SUM(a.prixAchat), 0) AS achat,
+                 COALESCE(SUM(COALESCE(a.prixRevente, pb.prixDetail, p.prixDetail)), 0) AS vente
+            FROM Article a JOIN Produit p ON p.id = a.produitId
+            LEFT JOIN PrixBoutique pb ON pb.produitId = a.produitId AND pb.boutiqueId = a.boutiqueId
+           WHERE a.commerceId = ${commerceId} AND a.boutiqueId IN (${Prisma.join(ids)})
              AND a.statut IN ('EN_STOCK', 'A_REPARER')
-           GROUP BY a."boutiqueId"`,
+           GROUP BY a.boutiqueId`,
         this.prisma.$queryRaw<{ boutiqueId: string; achat: bigint; vente: bigint }[]>`
-          SELECT s."boutiqueId",
-                 COALESCE(SUM(GREATEST(s.quantite, 0) * COALESCE(pb."prixAchat", p."prixAchat")), 0)::bigint AS achat,
-                 COALESCE(SUM(GREATEST(s.quantite, 0) * COALESCE(pb."prixDetail", p."prixDetail")), 0)::bigint AS vente
-            FROM "Stock" s JOIN "Produit" p ON p.id = s."produitId" AND p.type = 'ACCESSOIRE'
-            LEFT JOIN "PrixBoutique" pb ON pb."produitId" = s."produitId" AND pb."boutiqueId" = s."boutiqueId"
-           WHERE s."boutiqueId" = ANY(${ids}::text[])
-           GROUP BY s."boutiqueId"`,
+          SELECT s.boutiqueId,
+                 COALESCE(SUM(GREATEST(s.quantite, 0) * COALESCE(pb.prixAchat, p.prixAchat)), 0) AS achat,
+                 COALESCE(SUM(GREATEST(s.quantite, 0) * COALESCE(pb.prixDetail, p.prixDetail)), 0) AS vente
+            FROM Stock s JOIN Produit p ON p.id = s.produitId AND p.type = 'ACCESSOIRE'
+            LEFT JOIN PrixBoutique pb ON pb.produitId = s.produitId AND pb.boutiqueId = s.boutiqueId
+           WHERE s.boutiqueId IN (${Prisma.join(ids)})
+           GROUP BY s.boutiqueId`,
         this.prisma.credit.groupBy({
           by: ['boutiqueId'],
           where: { commerceId, boutiqueId: { in: ids }, statut: 'EN_COURS' },
@@ -126,13 +122,13 @@ export class TableauService {
           _sum: { montantRestant: true },
         }),
         this.prisma.$queryRaw<{ boutiqueId: string; nombre: number; echu: bigint }[]>`
-          SELECT c."boutiqueId", COUNT(DISTINCT c.id)::int AS nombre,
-                 COALESCE(SUM(e.montant + e.penalite - e."montantPaye"), 0)::bigint AS echu
-            FROM "Echeance" e JOIN "Credit" c ON c.id = e."creditId"
-           WHERE c."commerceId" = ${commerceId} AND c."boutiqueId" = ANY(${ids}::text[])
-             AND c.statut = 'EN_COURS' AND e."dateEcheance" < ${aujourdhui}
-             AND e.montant + e.penalite > e."montantPaye"
-           GROUP BY c."boutiqueId"`,
+          SELECT c.boutiqueId, COUNT(DISTINCT c.id) AS nombre,
+                 COALESCE(SUM(e.montant + e.penalite - e.montantPaye), 0) AS echu
+            FROM Echeance e JOIN Credit c ON c.id = e.creditId
+           WHERE c.commerceId = ${commerceId} AND c.boutiqueId IN (${Prisma.join(ids)})
+             AND c.statut = 'EN_COURS' AND e.dateEcheance < ${aujourdhui}
+             AND e.montant + e.penalite > e.montantPaye
+           GROUP BY c.boutiqueId`,
         this.prisma.depense.groupBy({
           by: ['boutiqueId'],
           where: { commerceId, boutiqueId: { in: ids }, dateDepense: { gte: p.du, lt: p.au } },
@@ -170,7 +166,7 @@ export class TableauService {
         stockVente: n(tel?.vente) + n(acc?.vente),
         creditsEnCours: cr?._count._all ?? 0,
         creditsDu: n(cr?._sum.montantRestant),
-        creditsEnRetard: re?.nombre ?? 0,
+        creditsEnRetard: n(re?.nombre),
         creditsEchus: n(re?.echu),
         depenses: n(depenses.find((x) => x.boutiqueId === b.id)?._sum.montant),
         ecartsCaisse: siennes
@@ -189,24 +185,34 @@ export class TableauService {
       where: { id: commerceId },
       select: { fuseau: true },
     });
-    const format = FORMATS[regroupement];
-    const lignes = await this.prisma.$queryRaw<
-      { cle: string; boutiqueId: string; montant: bigint }[]
+    // Totaux par heure (UTC) en SQL, puis rangés par jour, semaine ou mois à l'heure du
+    // commerce (les fuseaux nommés ne sont pas chargés dans MariaDB chez l'hébergeur).
+    const parHeure = await this.prisma.$queryRaw<
+      { heure: string; boutiqueId: string; montant: unknown }[]
     >`
-      SELECT cle, "boutiqueId", SUM(montant)::bigint AS montant FROM (
-        SELECT to_char(v."dateVente" AT TIME ZONE ${fuseau}, ${format}) AS cle, v."boutiqueId",
-               CASE WHEN v."sousTotal" > 0
-                 THEN ROUND(l.total * (v."sousTotal" - v.remise)::numeric / v."sousTotal") ELSE 0 END AS montant
-          FROM "Vente" v JOIN "LigneVente" l ON l."venteId" = v.id
-         WHERE v."commerceId" = ${commerceId} AND v."boutiqueId" = ANY(${ids}::text[])
-           AND v.statut = 'VALIDEE' AND v."dateVente" >= ${p.du} AND v."dateVente" < ${p.au}
+      SELECT heure, boutiqueId, SUM(montant) AS montant FROM (
+        SELECT DATE_FORMAT(v.dateVente, '%Y-%m-%dT%H:00:00Z') AS heure, v.boutiqueId,
+               CASE WHEN v.sousTotal > 0
+                 THEN ROUND(l.total * (v.sousTotal - v.remise) / v.sousTotal) ELSE 0 END AS montant
+          FROM Vente v JOIN LigneVente l ON l.venteId = v.id
+         WHERE v.commerceId = ${commerceId} AND v.boutiqueId IN (${Prisma.join(ids)})
+           AND v.statut = 'VALIDEE' AND v.dateVente >= ${p.du} AND v.dateVente < ${p.au}
         UNION ALL
-        SELECT to_char(r."dateRetour" AT TIME ZONE ${fuseau}, ${format}), r."boutiqueId", -lr.montant
-          FROM "Retour" r JOIN "LigneRetour" lr ON lr."retourId" = r.id
-         WHERE r."commerceId" = ${commerceId} AND r."boutiqueId" = ANY(${ids}::text[])
-           AND r."dateRetour" >= ${p.du} AND r."dateRetour" < ${p.au}
-      ) t GROUP BY cle, "boutiqueId" ORDER BY cle`;
-    const cles = [...new Set(lignes.map((l) => l.cle))];
+        SELECT DATE_FORMAT(r.dateRetour, '%Y-%m-%dT%H:00:00Z'), r.boutiqueId, -lr.montant
+          FROM Retour r JOIN LigneRetour lr ON lr.retourId = r.id
+         WHERE r.commerceId = ${commerceId} AND r.boutiqueId IN (${Prisma.join(ids)})
+           AND r.dateRetour >= ${p.du} AND r.dateRetour < ${p.au}
+      ) t GROUP BY heure, boutiqueId`;
+    const totaux = new Map<string, number>();
+    for (const l of parHeure) {
+      const cle = `${clePeriode(l.heure, regroupement, fuseau)}|${l.boutiqueId}`;
+      totaux.set(cle, (totaux.get(cle) ?? 0) + n(l.montant));
+    }
+    const lignes = [...totaux].map(([cle, montant]) => {
+      const [periode, boutiqueId] = cle.split('|');
+      return { cle: periode, boutiqueId, montant };
+    });
+    const cles = [...new Set(lignes.map((l) => l.cle))].sort();
     return cles.map((cle) => ({
       cle,
       libelle: libellePeriode(cle),

@@ -258,7 +258,7 @@ export class ImportService {
     const categorieId = await this.trouverOuCreer(
       () =>
         tx.categorie.findFirst({
-          where: { commerceId, nom: { equals: v.Catégorie, mode: 'insensitive' } },
+          where: { commerceId, nom: { equals: v.Catégorie } },
         }),
       (id) => enregistrerCategorie(ctx, { id, nom: v.Catégorie, type }),
       erreurs,
@@ -274,7 +274,7 @@ export class ImportService {
       ? await this.trouverOuCreer(
           () =>
             tx.marque.findFirst({
-              where: { commerceId, nom: { equals: v.Marque, mode: 'insensitive' } },
+              where: { commerceId, nom: { equals: v.Marque } },
             }),
           (id) => enregistrerMarque(ctx, { id, nom: v.Marque }),
           erreurs,
@@ -285,7 +285,7 @@ export class ImportService {
         ? await this.trouverOuCreer(
             () =>
               tx.modele.findFirst({
-                where: { marqueId, nom: { equals: v.Modèle, mode: 'insensitive' } },
+                where: { marqueId, nom: { equals: v.Modèle } },
               }),
             (id) => enregistrerModele(ctx, { id, marqueId, nom: v.Modèle }),
             erreurs,
@@ -298,7 +298,7 @@ export class ImportService {
     const existant =
       (codeBarres && (await tx.produit.findFirst({ where: { commerceId, codeBarres } }))) ||
       (await tx.produit.findFirst({
-        where: { commerceId, type, nom: { equals: nom, mode: 'insensitive' } },
+        where: { commerceId, type, nom: { equals: nom } },
       }));
     const compatibles = existant
       ? (await tx.compatibilite.findMany({ where: { accessoireId: existant.id } })).map(

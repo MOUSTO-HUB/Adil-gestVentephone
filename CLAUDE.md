@@ -9,7 +9,7 @@ Guide utilisateur : `docs/guide/` (une fiche par tâche et par rôle, formation 
 ## Stack
 
 - Monorepo pnpm
-- Serveur : NestJS + Prisma + PostgreSQL (dossier `/api`), routes sous `/api`, OpenAPI
+- Serveur : NestJS + Prisma + MariaDB 11.4 (dossier `/api`), routes sous `/api`, OpenAPI
 - Application : Expo React Native + expo-router (dossier `/app`) pour Android, iOS et web installable (PWA)
 - Base locale : SQLite (`expo-sqlite`) avec file sortante d'opérations et synchronisation
 - Code partagé : `/packages/commun` (types, schémas zod, règles métier pures)
@@ -17,10 +17,10 @@ Guide utilisateur : `docs/guide/` (une fiche par tâche et par rôle, formation 
 
 ## Base de données
 
-- Prisma 7 : schéma `api/prisma/schema.prisma`, config `api/prisma.config.ts`, client généré dans `api/src/generated/prisma` (non versionné, `pnpm --filter @gestvente/api db:generate`), importé depuis `../generated/prisma/client.js` ; connexion via `PrismaService`. Modifier le schéma puis `pnpm db:migrate` ; ne jamais éditer une migration déjà poussée.
+- Prisma 7 : schéma `api/prisma/schema.prisma`, config `api/prisma.config.ts`, client généré dans `api/src/generated/prisma` (non versionné, `pnpm --filter @gestvente/api db:generate`), importé depuis `../generated/prisma/client.js` ; connexion via `PrismaService` (adaptateur `@prisma/adapter-mariadb`, options dans `src/prisma/connexion.ts` : READ COMMITTED, cache des requêtes préparées). MariaDB : pas de `createManyAndReturn` (utiliser `creerPuisRelire`), insertions massives par `creerParLots`, pas de `mode: 'insensitive'` (l'interclassement `utf8mb4_unicode_ci` ignore déjà majuscules et accents), SQL brut sans guillemets doubles ni `::type`. Modifier le schéma puis `pnpm db:migrate` ; ne jamais éditer une migration déjà poussée.
 - Identifiants UUID texte (générables sur l'appareil hors ligne) ; `commerceId`, `creeLe`, `modifieLe`, `creeParId` sur chaque table.
 - Prix communs sur `Produit`, prix propres à une boutique dans `PrixBoutique`. Téléphones = `Article` (IMEI unique par commerce) ; `Stock` tient la quantité par boutique (téléphones compris) ; chaque variation crée un `MouvementStock`.
-- Docker : PostgreSQL sur le port 5434, Redis sur 6380. Seed : `pnpm db:seed` (comptes proprietaire, gerant, vendeur1, vendeur2 ; mot de passe `SEED_MOT_DE_PASSE`, PIN 2580).
+- Docker : MariaDB 11.4 sur le port 3307 (même version qu'o2switch), Redis sur 6380. Seed : `pnpm db:seed` (comptes proprietaire, gerant, vendeur1, vendeur2 ; mot de passe `SEED_MOT_DE_PASSE`, PIN 2580).
 
 ## Catalogue
 
@@ -113,10 +113,10 @@ Guide utilisateur : `docs/guide/` (une fiche par tâche et par rôle, formation 
 
 ## Production
 
-- `docker-compose.prod.yml` : Caddy (HTTPS, site installable exporté par `deploy/web.Dockerfile`, relais `/api`), API (`deploy/api.Dockerfile`, `prisma migrate deploy` au démarrage), PostgreSQL, Redis, sauvegarde chiffrée quotidienne (`deploy/sauvegarde.sh`, rotation). Secrets dans `.env.prod` (modèle `deploy/production.env.example`). Guide : `docs/DEPLOIEMENT.md`.
+- `docker-compose.prod.yml` : Caddy (HTTPS, site installable exporté par `deploy/web.Dockerfile`, relais `/api`), API (`deploy/api.Dockerfile`, `prisma migrate deploy` au démarrage), MariaDB, Redis, sauvegarde chiffrée quotidienne (`deploy/sauvegarde.sh`, rotation). Secrets dans `.env.prod` (modèle `deploy/production.env.example`). Guide : `docs/DEPLOIEMENT.md`.
 - Premier compte : `node dist/cli/initialiser.js` crée le concepteur (mot de passe affiché une fois) ; les commerçants se créent dans l'espace concepteur.
 - Site installable : `app/public` (`index.html`, `manifest.json`, `sw.js` : tous les fichiers du site gardés dès l'installation (liste et version inscrites à la construction par `app/scripts/hors-ligne.cjs`, après `sans-dossiers-caches.cjs`, dans `site.yml` et `deploy/web.Dockerfile`), pages réseau d'abord puis la copie (hors ligne ou après 5 s), jamais l'API ni `version.json` en cache, `icones/`). Base locale du site : `ouvrirBase` réessaie l'ouverture (l'ancienne page peut tenir le fichier juste après un rechargement). Verrouillage (`lib/session.tsx`) : 1 minute sans activité (`signalerActivite` : toucher, souris, clavier), arrière-plan sur téléphone, absence de 5 s sur le site (écran éteint, session verrouillée), bouton 🔒 `BoutonVerrou` (en-tête des écrans `(app)`) ; verrouillée avec une boutique choisie, `app/_layout.tsx` garde les écrans `(app)` montés (saisie conservée) et pose `pin.tsx` par-dessus. Messages de résultat (erreur, confirmation) toujours en bas de l'écran, après le dernier bouton ; `Message` (erreur, succès) fait défiler le site jusqu'à lui. Valeurs lues de la base locale : booléens en 0/1, à convertir (`!!x.archive`) avant une opération validée par zod. `STOCK_AJUSTER` pour tout produit (téléphone : ceux sans IMEI, jamais sous le nombre d'IMEI en stock). Pièce d'identité facultative partout (crédit : téléphone et adresse ; troc : fiche client). Vente : client en liste déroulante (`rechercherClients`, 50 au plus). Vente : prix de vente modifiable (`ArticlePanier.prixManuel`, `LignePrix.prixCatalogue`, plancher `prixMinimum` = catalogue moins `plafondRemise` du rôle, prop `plafondPrix` de `ChoixArticles` ; le serveur journalise `ECART_PRIX`) ; montant du premier mode de paiement rempli avec le reste à payer tant que le vendeur n'y touche pas (`paiementAuto`). Application mobile : `app/eas.json` (APK `preview`, AAB et iOS `production`, canaux EAS Update), `runtimeVersion` = version de l'application.
-- CI : `.github/workflows/ci.yml` (lint, types, format, tests, e2e avec PostgreSQL et Redis, compilation, export web, images Docker). Recette de la phase 1 : `api/test/recette.e2e-spec.ts`.
+- CI : `.github/workflows/ci.yml` (lint, types, format, tests, e2e avec MariaDB et Redis, compilation, export web, images Docker). Recette de la phase 1 : `api/test/recette.e2e-spec.ts`.
 - Hébergement o2switch (guide `docs/Guide-deploiement-o2switch.docx`, généré par `scripts/guide-o2switch.cjs`) : `.github/workflows/site.yml` construit le site à chaque envoi sur `main` (variable du dépôt `SITE_API_URL`) et le range dans la branche `site-en-ligne` ; sur le serveur, `deploy/o2switch/mettre-a-jour.sh [api|site]` met à jour l'API puis copie le site (adresses lues dans `api/.env`, `.htaccess` conservé). Documentation OpenAPI masquée en production sauf `DOCS_API=publique`. Pare-feu Tiger Protect d'o2switch : un POST venant d'un navigateur reçoit d'abord un défi (307 + cookie `o2s-chl`) ; le site envoie donc les cookies (`credentials: include`, CORS `credentials: true` dans `api/src/common/cors.ts`) et `appeler()` renvoie une fois la requête après une erreur réseau.
 
 ## Espace concepteur (plateforme)

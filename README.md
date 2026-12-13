@@ -14,7 +14,7 @@ Gestion de vente de téléphones et d'accessoires pour commerçants : catalogue,
 
 | Dossier            | Contenu                                                                       |
 | ------------------ | ----------------------------------------------------------------------------- |
-| `api/`             | Serveur NestJS + Prisma + PostgreSQL, routes sous `/api`, OpenAPI             |
+| `api/`             | Serveur NestJS + Prisma + MariaDB, routes sous `/api`, OpenAPI                |
 | `app/`             | Application Expo (React Native) : Android, iOS et web installable             |
 | `packages/commun/` | TypeScript pur partagé : types, schémas zod, règles métier (avec leurs tests) |
 | `docs/`            | Cahier des charges, étapes et prompts, document Word d'origine                |
@@ -23,7 +23,7 @@ Gestion de vente de téléphones et d'accessoires pour commerçants : catalogue,
 
 - Node.js 22 ou plus
 - pnpm 12 (`corepack enable` active la version indiquée dans `package.json`)
-- Docker Desktop (PostgreSQL et Redis)
+- Docker Desktop (MariaDB 11.4 et Redis)
 - Pour tester sur téléphone : l'application Expo Go, ou une version de développement (`eas build --profile development`)
 
 ## Lancer en local
@@ -56,7 +56,7 @@ pnpm dev:api
 pnpm dev:app
 ```
 
-- Base PostgreSQL sur le port **5434** et Redis sur **6380** (pour ne pas gêner d’autres projets sur 5432, 5433 et 6379).
+- Base MariaDB 11.4 (comme l’hébergeur o2switch) sur le port **3307** et Redis sur **6380** (pour ne pas gêner d’autres projets sur 3306 et 6379).
 - Données de démonstration (`pnpm db:seed`) : comptes `proprietaire`, `gerant`, `vendeur1`, `vendeur2` avec le mot de passe `SEED_MOT_DE_PASSE` du `.env` (PIN 2580), 40 produits, 60 IMEI, 10 clients, 3 fournisseurs.
 - API : http://localhost:3200/api/sante — documentation OpenAPI : http://localhost:3200/api/docs
 - Application : dans le terminal Expo, `w` ouvre la version web (http://localhost:8081), `a` l'émulateur Android ; ou scanner le QR code avec Expo Go. Sur un téléphone physique, mettre l'adresse IP du PC dans `EXPO_PUBLIC_API_URL`.

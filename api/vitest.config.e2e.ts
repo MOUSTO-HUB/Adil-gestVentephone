@@ -14,8 +14,7 @@ export default defineConfig({
       // Compteurs de limite propres aux tests e2e.
       REDIS_PREFIXE: `gestvente-e2e-${Date.now()}`,
       DATABASE_URL:
-        process.env.DATABASE_URL ??
-        'postgresql://gestvente:gestvente_dev@localhost:5434/gestvente?schema=public',
+        process.env.DATABASE_URL ?? 'mysql://root:gestvente_dev@localhost:3307/gestvente',
     },
   },
 });

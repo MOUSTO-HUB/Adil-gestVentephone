@@ -15,16 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
-      postgres:
-        image: postgres:17-alpine
+      # Même moteur que l'hébergement o2switch.
+      mariadb:
+        image: mariadb:11.4
         env:
-          POSTGRES_USER: gestvente
-          POSTGRES_PASSWORD: gestvente_ci
-          POSTGRES_DB: gestvente
-        ports: ['5434:5432']
+          MARIADB_ROOT_PASSWORD: gestvente_ci
+          MARIADB_DATABASE: gestvente
+        ports: ['3307:3306']
         options: >-
-          --health-cmd "pg_isready -U gestvente -d gestvente"
-          --health-interval 5s --health-timeout 5s --health-retries 10
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
         image: redis:8-alpine
         ports: ['6380:6379']
@@ -32,7 +32,7 @@ jobs:
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://gestvente:gestvente_ci@localhost:5434/gestvente?schema=public
+      DATABASE_URL: mysql://root:gestvente_ci@localhost:3307/gestvente
       REDIS_URL: redis://localhost:6380
       JWT_SECRET: ci-secret-de-test-uniquement-pas-pour-la-production-0123456789
       STOCKAGE_DIR: stockage

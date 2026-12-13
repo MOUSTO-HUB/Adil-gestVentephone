@@ -15,6 +15,7 @@ import {
   TELEPHONES_REFERENCE,
 } from './reference.js';
 import { CATEGORIES_LIBRAIRIE, PRODUITS_LIBRAIRIE } from './reference-librairie.js';
+import { creerPuisRelire } from '../prisma/creer-puis-relire.js';
 
 export interface BilanInstallation {
   categories: number;
@@ -61,14 +62,16 @@ export async function installerCatalogueReference(
   // Catégories.
   const categoriesExistantes = await tx.categorie.findMany({ where: { commerceId } });
   const categories = new Map(categoriesExistantes.map((c) => [cle(c.nom), c]));
-  const nouvellesCategories = await tx.categorie.createManyAndReturn({
-    data: CATEGORIES_REFERENCE.filter((c) => !categories.has(cle(c.nom))).map((c) => ({
+  const nouvellesCategories = await creerPuisRelire(
+    CATEGORIES_REFERENCE.filter((c) => !categories.has(cle(c.nom))).map((c) => ({
       commerceId,
       nom: c.nom,
       type: c.type,
       creeParId,
     })),
-  });
+    (data) => tx.categorie.createMany({ data }),
+    (ids) => tx.categorie.findMany({ where: { id: { in: ids } } }),
+  );
   for (const c of nouvellesCategories) {
     categories.set(cle(c.nom), c);
     global('categorie', c.id, versCategorie(c));
@@ -81,11 +84,13 @@ export async function installerCatalogueReference(
   ]);
   const marquesExistantes = await tx.marque.findMany({ where: { commerceId } });
   const marques = new Map(marquesExistantes.map((m) => [cle(m.nom), m]));
-  const nouvellesMarques = await tx.marque.createManyAndReturn({
-    data: [...nomsMarques]
+  const nouvellesMarques = await creerPuisRelire(
+    [...nomsMarques]
       .filter((nom) => !marques.has(cle(nom)))
       .map((nom) => ({ commerceId, nom, creeParId })),
-  });
+    (data) => tx.marque.createMany({ data }),
+    (ids) => tx.marque.findMany({ where: { id: { in: ids } } }),
+  );
   for (const m of nouvellesMarques) {
     marques.set(cle(m.nom), m);
     global('marque', m.id, versMarque(m));
@@ -102,9 +107,11 @@ export async function installerCatalogueReference(
     const k = cle(`${t.marque} ${t.modele}`);
     if (!modeles.has(k)) aCreer.set(k, { marqueId: marques.get(cle(t.marque))!.id, nom: t.modele });
   }
-  const nouveauxModeles = await tx.modele.createManyAndReturn({
-    data: [...aCreer.values()].map((m) => ({ ...m, commerceId, creeParId })),
-  });
+  const nouveauxModeles = await creerPuisRelire(
+    [...aCreer.values()].map((m) => ({ ...m, commerceId, creeParId })),
+    (data) => tx.modele.createMany({ data }),
+    (ids) => tx.modele.findMany({ where: { id: { in: ids } } }),
+  );
   for (const m of nouveauxModeles) {
     modeles.set(cle(`${nomMarque.get(m.marqueId)} ${m.nom}`), m);
     global('modele', m.id, versModele(m));
@@ -142,9 +149,11 @@ export async function installerCatalogueReference(
     seuilGros: 10,
     creeParId,
   }));
-  const nouveauxProduits = await tx.produit.createManyAndReturn({
-    data: [...telephones, ...accessoires].filter((p) => !nomsExistants.has(cle(p.nom))),
-  });
+  const nouveauxProduits = await creerPuisRelire(
+    [...telephones, ...accessoires].filter((p) => !nomsExistants.has(cle(p.nom))),
+    (data) => tx.produit.createMany({ data }),
+    (ids) => tx.produit.findMany({ where: { id: { in: ids } } }),
+  );
   for (const p of nouveauxProduits) global('produit', p.id, versProduit(p));
 
   // Compatibilités des nouveaux accessoires (coques, protège-écrans).
@@ -157,10 +166,13 @@ export async function installerCatalogueReference(
         })
       : [];
   });
-  const nouvellesCompatibilites = await tx.compatibilite.createManyAndReturn({
-    data: compatibilites,
-    skipDuplicates: true,
-  });
+  // Les accessoires sont tous nouveaux : leurs compatibilités aussi.
+  await tx.compatibilite.createMany({ data: compatibilites, skipDuplicates: true });
+  const nouvellesCompatibilites = compatibilites.length
+    ? await tx.compatibilite.findMany({
+        where: { accessoireId: { in: [...new Set(compatibilites.map((c) => c.accessoireId))] } },
+      })
+    : [];
   for (const c of nouvellesCompatibilites) {
     global('compatibilite', `${c.accessoireId}:${c.modeleId}`, versCompatibilite(c));
   }
@@ -185,14 +197,16 @@ async function installerLibrairie(
 ): Promise<BilanInstallation> {
   const existantes = await tx.categorie.findMany({ where: { commerceId } });
   const categories = new Map(existantes.map((c) => [cle(c.nom), c]));
-  const nouvellesCategories = await tx.categorie.createManyAndReturn({
-    data: CATEGORIES_LIBRAIRIE.filter((nom) => !categories.has(cle(nom))).map((nom) => ({
+  const nouvellesCategories = await creerPuisRelire(
+    CATEGORIES_LIBRAIRIE.filter((nom) => !categories.has(cle(nom))).map((nom) => ({
       commerceId,
       nom,
       type: 'ACCESSOIRE' as const,
       creeParId,
     })),
-  });
+    (data) => tx.categorie.createMany({ data }),
+    (ids) => tx.categorie.findMany({ where: { id: { in: ids } } }),
+  );
   for (const c of nouvellesCategories) {
     categories.set(cle(c.nom), c);
     global('categorie', c.id, versCategorie(c));
@@ -203,8 +217,8 @@ async function installerLibrairie(
       cle(p.nom),
     ),
   );
-  const nouveauxProduits = await tx.produit.createManyAndReturn({
-    data: PRODUITS_LIBRAIRIE.filter((p) => !nomsExistants.has(cle(p.nom))).map((p) => ({
+  const nouveauxProduits = await creerPuisRelire(
+    PRODUITS_LIBRAIRIE.filter((p) => !nomsExistants.has(cle(p.nom))).map((p) => ({
       commerceId,
       type: 'ACCESSOIRE' as const,
       categorieId: categories.get(cle(p.categorie))!.id,
@@ -214,7 +228,9 @@ async function installerLibrairie(
       seuilGros: 10,
       creeParId,
     })),
-  });
+    (data) => tx.produit.createMany({ data }),
+    (ids) => tx.produit.findMany({ where: { id: { in: ids } } }),
+  );
   for (const p of nouveauxProduits) global('produit', p.id, versProduit(p));
 
   return {

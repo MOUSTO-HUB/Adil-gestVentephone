@@ -61,6 +61,7 @@ import type {
   Stock,
 } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
+import { photosTroc } from '../trocs/photos-troc.js';
 
 /** Lignes de la base → format synchronisé (packages/commun). */
 
@@ -323,7 +324,7 @@ export const versTroc = (t: Troc): TrocSync => ({
   note: t.note,
   valeurProposee: nombre(t.valeurProposee),
   valeurRetenue: nombre(t.valeurRetenue),
-  photos: t.photoCles.length,
+  photos: photosTroc(t).length,
   ajustementParId: t.ajustementParId,
   creeLe: t.creeLe.toISOString(),
   creeParId: t.creeParId,

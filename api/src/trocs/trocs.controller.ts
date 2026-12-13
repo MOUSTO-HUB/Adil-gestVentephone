@@ -31,6 +31,7 @@ import { Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { formatImage, StockageService } from '../stockage/stockage.service.js';
 import { JournalService } from '../sync/journal.service.js';
+import { photosTroc } from './photos-troc.js';
 import { versTroc } from '../sync/serialisation.js';
 
 const PHOTO_TAILLE_MAX = 2 * 1024 * 1024;
@@ -77,7 +78,7 @@ export class TrocsController {
     @Res() res: Response,
   ): Promise<void> {
     const troc = await this.troc(utilisateur, id);
-    const cle = troc.photoCles[numero - 1];
+    const cle = photosTroc(troc)[numero - 1];
     const octets = cle ? await this.stockage.lirePhoto(cle, 'trocs') : null;
     if (!cle || !octets) throw new NotFoundException('Photo introuvable.');
     res.setHeader(
@@ -114,12 +115,13 @@ export class TrocsController {
       .$transaction(async (tx) => {
         await this.journal.verrouiller(tx, utilisateur.commerceId);
         const avant = await tx.troc.findUniqueOrThrow({ where: { id } });
-        if (avant.photoCles.length >= PHOTOS_TROC_MAX) {
+        const photos = photosTroc(avant);
+        if (photos.length >= PHOTOS_TROC_MAX) {
           throw new ConflictException(`${PHOTOS_TROC_MAX} photos au plus par appareil repris.`);
         }
         const apres = await tx.troc.update({
           where: { id },
-          data: { photoCles: { push: nom } },
+          data: { photoCles: [...photos, nom] },
         });
         await this.journal.ecrire(tx, utilisateur.commerceId, [
           { entite: 'troc', id, boutiqueId: apres.boutiqueId, donnees: versTroc(apres) },

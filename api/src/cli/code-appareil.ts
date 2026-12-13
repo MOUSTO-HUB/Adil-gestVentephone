@@ -8,9 +8,8 @@
  * Le code (valable 24 heures, une seule fois) remplace les anciens appareils du concepteur.
  */
 import { existsSync } from 'node:fs';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { clientPrismaAutonome } from '../prisma/client-autonome.js';
 import { empreinteCode, genererCode, VALIDITE_CODE_MS } from '../certificats/certificats.regles.js';
-import { PrismaClient } from '../generated/prisma/client.js';
 
 for (const fichier of ['.env', '../.env']) {
   if (!process.env.DATABASE_URL && existsSync(fichier)) process.loadEnvFile(fichier);
@@ -20,9 +19,7 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+const prisma = clientPrismaAutonome();
 
 async function principal() {
   const identifiant = (process.argv[2] ?? '').trim().toLowerCase();

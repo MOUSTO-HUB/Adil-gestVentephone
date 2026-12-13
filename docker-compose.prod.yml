@@ -28,7 +28,7 @@ services:
       dockerfile: deploy/api.Dockerfile
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      DATABASE_URL: mysql://${MARIADB_USER}:${MARIADB_PASSWORD}@mariadb:3306/${MARIADB_DATABASE}
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant}
       APP_ORIGIN: https://${DOMAINE}
@@ -48,22 +48,24 @@ services:
     volumes:
       - stockage:/donnees/stockage
     depends_on:
-      postgres:
+      mariadb:
         condition: service_healthy
       redis:
         condition: service_healthy
 
-  postgres:
-    image: postgres:17-alpine
+  mariadb:
+    image: mariadb:11.4
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:?}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
-      POSTGRES_DB: ${POSTGRES_DB:?}
+      MARIADB_USER: ${MARIADB_USER:?}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?MARIADB_PASSWORD manquant}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:?}
+      MARIADB_RANDOM_ROOT_PASSWORD: '1'
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
     volumes:
-      - postgres_donnees:/var/lib/postgresql/data
+      - mariadb_donnees:/var/lib/mysql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
       interval: 10s
       timeout: 5s
       retries: 10
@@ -81,13 +83,13 @@ services:
       retries: 10
 
   sauvegarde:
-    image: postgres:17-alpine
+    image: mariadb:11.4
     restart: unless-stopped
     entrypoint: ['sh', '/sauvegarde.sh']
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_DB: ${POSTGRES_DB}
-      PGPASSWORD: ${POSTGRES_PASSWORD}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MYSQL_PWD: ${MARIADB_PASSWORD}
       SAUVEGARDE_CLE: ${SAUVEGARDE_CLE:?SAUVEGARDE_CLE manquante}
       SAUVEGARDE_JOURS: ${SAUVEGARDE_JOURS:-14}
       SAUVEGARDE_HEURE: ${SAUVEGARDE_HEURE:-02}
@@ -96,12 +98,12 @@ services:
       - ./sauvegardes:/sauvegardes
       - stockage:/stockage:ro
     depends_on:
-      postgres:
+      mariadb:
         condition: service_healthy
 
 volumes:
   caddy_donnees:
   caddy_config:
-  postgres_donnees:
+  mariadb_donnees:
   redis_donnees:
   stockage:

@@ -165,7 +165,7 @@ export class PlateformeService {
     const commerces = await this.prisma.commerce.findMany({
       where: {
         ...(statut ? { statut } : { statut: { not: 'SUPPRIME' } }),
-        ...(recherche ? { nom: { contains: recherche, mode: 'insensitive' } } : {}),
+        ...(recherche ? { nom: { contains: recherche } } : {}),
       },
       include: {
         boutiques: { select: { id: true, verrouillee: true, supprimeeLe: true } },
@@ -417,7 +417,7 @@ export class PlateformeService {
     return this.prisma.$transaction(async (tx) => {
       // Deux paiements simultanés ne prolongent pas depuis la même échéance.
       const verrou = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM "Commerce" WHERE id = ${id} FOR UPDATE`;
+        SELECT id FROM Commerce WHERE id = ${id} FOR UPDATE`;
       if (verrou.length === 0) throw new NotFoundException('Commerce introuvable.');
       const c = await tx.commerce.findUniqueOrThrow({
         where: { id },

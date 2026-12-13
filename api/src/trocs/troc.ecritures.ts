@@ -13,6 +13,7 @@ import { ACTIONS_AUDIT } from '../audit/audit.service.js';
 import type { Article, Client, Produit } from '../generated/prisma/client.js';
 import type { NouveauChangement } from '../sync/journal.service.js';
 import type { ContexteOperation } from '../sync/operations/gestionnaire.js';
+import { creerPuisRelire } from '../prisma/creer-puis-relire.js';
 import {
   versArticle,
   versGrilleReprise,
@@ -265,8 +266,8 @@ export async function enregistrerGrille(
     return rejet('Identifiant de ligne déjà utilisé.');
   }
   await tx.grilleReprise.deleteMany({ where: { id: { in: anciennes.map((a) => a.id) } } });
-  const nouvelles = await tx.grilleReprise.createManyAndReturn({
-    data: d.lignes.map((l) => ({
+  const nouvelles = await creerPuisRelire(
+    d.lignes.map((l) => ({
       id: l.id,
       commerceId,
       modeleId: d.modeleId,
@@ -275,7 +276,9 @@ export async function enregistrerGrille(
       valeur: l.valeur,
       creeParId: utilisateur.id,
     })),
-  });
+    (data) => tx.grilleReprise.createMany({ data }),
+    (ids) => tx.grilleReprise.findMany({ where: { id: { in: ids } } }),
+  );
   await journal.ecrire(tx, commerceId, [
     ...anciennes
       .filter((a) => !ids.includes(a.id))

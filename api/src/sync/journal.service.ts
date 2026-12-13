@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { DonneesEntites, EntiteSync } from '@gestvente/commun';
+import { creerParLots } from '../prisma/creer-puis-relire.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 export type Tx = Prisma.TransactionClient;
@@ -25,20 +26,25 @@ export class JournalService {
    * numéros du journal sont validés dans l'ordre.
    */
   async verrouiller(tx: Tx, commerceId: string): Promise<void> {
-    await tx.$queryRaw`SELECT 1 AS verrou FROM pg_advisory_xact_lock(hashtext(${commerceId}))`;
+    // Ligne propre au verrou (table sans clé étrangère) : verrou exclusif pris d'un coup,
+    // sans passer par un verrou partagé (pas d'interblocage avec les insertions liées au commerce).
+    await tx.$executeRaw`
+      INSERT INTO VerrouCommerce (commerceId) VALUES (${commerceId})
+      ON DUPLICATE KEY UPDATE commerceId = commerceId`;
   }
 
   async ecrire(tx: Tx, commerceId: string, changements: NouveauChangement[]): Promise<void> {
     if (changements.length === 0) return;
     await this.verrouiller(tx, commerceId);
-    await tx.changement.createMany({
-      data: changements.map((c) => ({
+    await creerParLots(
+      changements.map((c) => ({
         commerceId,
         boutiqueId: c.boutiqueId,
         entite: c.entite,
         entiteId: c.id,
         donnees: (c.donnees ?? undefined) as Prisma.InputJsonValue | undefined,
       })),
-    });
+      (data) => tx.changement.createMany({ data }),
+    );
   }
 }

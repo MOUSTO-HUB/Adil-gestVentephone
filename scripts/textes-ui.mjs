@@ -22,12 +22,13 @@ const DOSSIERS = [
   join(RACINE, 'api', 'src'),
 ];
 /**
- * Hors des écrans (restent en français) : tests, code généré, commandes du serveur, le
+ * Hors des écrans (restent en français) : tests, code généré, commandes du serveur et
+ * connexion à la base (erreurs de démarrage), le
  * dictionnaire lui-même, et ce que reçoivent les clients du commerce (factures, reçus,
  * SMS, page publique de facture, rapports PDF).
  */
 const IGNORES =
-  /(\.test\.|\.spec\.|generated|[\\/]cli[\\/]|[\\/]langue[\\/]|documents(-achat|-credit)?\.ts$|escpos\.ts$|rapport-caisse\.ts$|commun[\\/]src[\\/]messages\.ts$|[\\/]messages[\\/](facture-publique|fournisseurs)\.ts$|impression|export-excel|documents\.ts$|catalogue[\\/]reference(-[a-z]+)?\.ts$|app\.setup\.ts$)/;
+  /(\.test\.|\.spec\.|generated|[\\/]cli[\\/]|[\\/]langue[\\/]|documents(-achat|-credit)?\.ts$|escpos\.ts$|rapport-caisse\.ts$|commun[\\/]src[\\/]messages\.ts$|[\\/]messages[\\/](facture-publique|fournisseurs)\.ts$|impression|export-excel|documents\.ts$|catalogue[\\/]reference(-[a-z]+)?\.ts$|app\.setup\.ts$|prisma[\\/]connexion\.ts$)/;
 
 /** Ressemble à une phrase ou un libellé français (pas un code, une requête SQL, un chemin). */
 export function estTexteUi(texte) {

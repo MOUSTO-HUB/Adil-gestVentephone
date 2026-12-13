@@ -293,7 +293,7 @@ ajouter(
     spacing: { after: 1400 },
     children: [
       new TextRun({
-        text: 'cPanel · Node.js 24 (Passenger) · PostgreSQL · Redis · HTTPS',
+        text: 'cPanel · Node.js 24 (Passenger) · MariaDB · Redis · HTTPS',
         size: 20,
         color: '777777',
       }),
@@ -411,14 +411,14 @@ ajouter(
     [
       [
         '`IDENTIFIANT_gestvente`',
-        'Nom réel de la base **et** de l’utilisateur PostgreSQL : cPanel ajoute votre identifiant et `_` devant le nom choisi.',
-        'cPanel › **Bases de données PostgreSQL** › tableau **Bases de données actuelles** (colonnes Base et Utilisateurs). Recopiez-le exactement tel qu’affiché.',
+        'Nom réel de la base **et** de l’utilisateur MariaDB : cPanel ajoute votre identifiant et `_` devant le nom choisi.',
+        'cPanel › **Bases de données MySQL®** › tableau **Bases de données actuelles** (colonnes Base de données et Utilisateurs privilégiés). Recopiez-le exactement tel qu’affiché.',
         '11, 12, 22, 30',
       ],
       [
-        '`MOT_DE_PASSE_PG`',
-        'Mot de passe de l’utilisateur PostgreSQL.',
-        'Vous le générez à l’étape 11 (commande `openssl`) et le rangez dans le gestionnaire. Il n’est affiché nulle part ensuite ; s’il est perdu, changez-le dans cPanel (Bases de données PostgreSQL › utilisateur › Changer le mot de passe) puis dans `.env` et `sauvegarde.env`.',
+        '`MOT_DE_PASSE_BD`',
+        'Mot de passe de l’utilisateur de la base.',
+        'Vous le générez à l’étape 11 (commande `openssl`) et le rangez dans le gestionnaire. Il n’est affiché nulle part ensuite ; s’il est perdu, changez-le dans cPanel (Bases de données MySQL® › Utilisateurs actuels › Changer le mot de passe) puis dans `.env` et `sauvegarde.env`.',
         '11, 12, 22, 30',
       ],
       [
@@ -542,7 +542,7 @@ ls -lh ~/gestvente/sauvegardes          # noms des sauvegardes (après l'étape 
     ['Partie', 'Contenu', 'Durée'],
     [
       ['A. Préparer', 'Ordinateur, fiche d’informations', '30 min'],
-      ['B. Hébergement', 'cPanel, SSH, domaines, HTTPS, PostgreSQL, Redis', '1 h'],
+      ['B. Hébergement', 'cPanel, SSH, domaines, HTTPS, MariaDB, Redis', '1 h'],
       ['C. API', 'Code, application Node.js, construction, configuration, démarrage', '1 h'],
       ['D. Site web', 'Construction sur le PC, envoi, réglages', '30 min'],
       ['E. Mise en service', 'Tâches planifiées, sauvegardes, comptes, boutiques, employés', '1 h'],
@@ -575,7 +575,7 @@ ajouter(
       [
         'Base de données',
         'Toutes les données des commerces.',
-        'cPanel **Bases de données PostgreSQL**',
+        'cPanel **Bases de données MySQL®**',
       ],
       [
         'Redis',
@@ -604,20 +604,20 @@ ajouter(
             │  appels https://api.mondomaine.com/api ◄───┘
             ▼
    API NestJS  (Passenger, Node.js 24)  ── dossier ~/gestvente/source/api
-     ├── PostgreSQL  127.0.0.1:5432
+     ├── MariaDB     127.0.0.1:3306
      ├── Redis       127.0.0.1:PORT_REDIS
      └── Fichiers    ~/gestvente/stockage
 `),
   H2('2.3 Ce qu’il faut savoir avant de commencer'),
   ...encadre('ok', [
-    '**PostgreSQL 9.6 testé.** L’Offre Cloud fournit PostgreSQL en version **9.6**. Le 27 octobre 2026, les 13 migrations de la base et les 155 tests de bout en bout de l’API ont réussi sur PostgreSQL 9.6.24 : l’application fonctionne avec cette version.',
+    '**MariaDB 11.4 testé.** L’Offre Cloud fournit MariaDB **11.4** (cPanel › Bases de données MySQL®). L’application utilise la même version sur l’ordinateur de développement et dans les tests automatiques : la base de départ et les 188 tests de bout en bout de l’API réussissent sur MariaDB 11.4.',
   ]),
   ...encadre('attention', [
-    '**PostgreSQL pourrait disparaître de l’offre.** La FAQ o2switch indique qu’il est « probable » qu’o2switch arrête PostgreSQL (version figée par cPanel). La 9.6 ne reçoit plus de correctifs de sécurité ; elle n’est joignable que depuis le serveur lui-même (127.0.0.1), ce qui limite le risque. Plan de secours au chapitre 20 ; les sauvegardes quotidiennes permettent de déménager à tout moment.',
+    '**PostgreSQL n’est plus utilisé.** o2switch prévoit d’arrêter PostgreSQL ; depuis décembre 2026, l’application fonctionne avec MariaDB. Une base PostgreSQL créée auparavant peut être supprimée dans cPanel une fois l’API en service sur MariaDB.',
   ]),
   ...encadre('info', [
     '**Hébergement mutualisé.** L’Offre Cloud (12 threads, 48 Go de mémoire, partagés) suffit pour Adil Phone et quelques commerces abonnés. Pas de Docker ni d’accès administrateur : tout se fait avec cPanel et le SSH.',
-    '**Redis n’est pas permanent** chez o2switch : son contenu est perdu si le serveur redémarre. Les données restent intactes (elles sont dans PostgreSQL) ; au pire, un SMS en attente à ce moment-là est perdu.',
+    '**Redis n’est pas permanent** chez o2switch : son contenu est perdu si le serveur redémarre. Les données restent intactes (elles sont dans MariaDB) ; au pire, un SMS en attente à ce moment-là est perdu.',
     '**L’API peut être mise en veille** quand personne ne l’utilise. Une tâche planifiée la réveille toutes les 5 minutes (étape 31) pour que les rappels de crédit (9 h) et les rapports (7 h) partent à l’heure.',
     '**Mots de passe des utilisateurs.** L’application n’a pas d’écran pour changer soi-même son mot de passe : le concepteur génère celui du propriétaire, le propriétaire génère ceux des employés (mot de passe provisoire affiché une fois). Au quotidien, chacun déverrouille avec son code PIN.',
   ]),
@@ -662,7 +662,7 @@ git pull
   resultat('`Already up to date.` ou la liste des fichiers mis à jour, sans erreur.'),
   ETAPE('Préparer un gestionnaire de mots de passe', '10 min'),
   P(
-    'Installez **Bitwarden** ou **KeePassXC** si vous n’en avez pas. Créez un dossier « GestVente o2switch ». Vous y rangerez, au fil du guide : mot de passe cPanel, codes de secours de la double authentification, phrase de passe de la clé SSH, jeton GitHub, mots de passe PostgreSQL et Redis, `JWT_SECRET`, `SAUVEGARDE_CLE`, mot de passe du concepteur.',
+    'Installez **Bitwarden** ou **KeePassXC** si vous n’en avez pas. Créez un dossier « GestVente o2switch ». Vous y rangerez, au fil du guide : mot de passe cPanel, codes de secours de la double authentification, phrase de passe de la clé SSH, jeton GitHub, mots de passe de la base et de Redis, `JWT_SECRET`, `SAUVEGARDE_CLE`, mot de passe du concepteur.',
   ),
   H2('3.1 Fiche des informations (sans mot de passe)'),
   ...tableau(
@@ -672,7 +672,7 @@ git pull
       ['Nom du serveur (`NOM_DU_SERVEUR`)', ''],
       ['Adresse de cPanel', ''],
       ['Nom de domaine (`mondomaine.com`)', ''],
-      ['Base et utilisateur PostgreSQL (`IDENTIFIANT_gestvente`)', ''],
+      ['Base et utilisateur MariaDB (`IDENTIFIANT_gestvente`)', ''],
       ['Port Redis (`PORT_REDIS`)', ''],
       ['Nom d’utilisateur GitHub', ''],
       ['Commande « source » de l’application Node.js (étape 17)', ''],
@@ -708,7 +708,7 @@ ajouter(
     [
       ['Autorisation SSH, Accès SSH', '5 à 7'],
       ['Domaines, SSL/TLS Status', '8 à 10'],
-      ['Bases de données PostgreSQL, phpPgAdmin', '11, 12'],
+      ['Bases de données MySQL®, phpMyAdmin', '11, 12'],
       ['Redis', '13'],
       ['Setup Node.js App', '17, 25'],
       ['Gestionnaire de fichiers', '27'],
@@ -872,7 +872,7 @@ ajouter(
 );
 
 ajouter(
-  H1('6. Base de données PostgreSQL'),
+  H1('6. Base de données MariaDB'),
   ETAPE('Créer la base, l’utilisateur et les droits', '10 min'),
   P(
     'Générez d’abord le mot de passe de la base, **uniquement des lettres et des chiffres** (les symboles `@ : / # %` cassent l’adresse de connexion). En SSH :',
@@ -881,27 +881,27 @@ ajouter(
 openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | cut -c1-40; echo
 `),
   P(
-    'Copiez le résultat dans le gestionnaire de mots de passe (`MOT_DE_PASSE_PG`), puis dans cPanel, **Bases de données PostgreSQL** :',
+    'Copiez le résultat dans le gestionnaire de mots de passe (`MOT_DE_PASSE_BD`), puis dans cPanel, **Bases de données MySQL®** :',
   ),
   ...actions([
     '**Créer une nouvelle base de données** : `gestvente` › **Créer une base de données**. Nom réel : `IDENTIFIANT_gestvente`.',
-    '**Ajouter un nouvel utilisateur** : nom `gestvente`, mot de passe `MOT_DE_PASSE_PG` (deux fois) › **Créer un utilisateur**. Nom réel : `IDENTIFIANT_gestvente`.',
-    '**Ajouter un utilisateur à une base de données** : utilisateur `IDENTIFIANT_gestvente`, base `IDENTIFIANT_gestvente` › **Envoyer** ; cochez **TOUS LES PRIVILÈGES** › **Effectuer des modifications**.',
+    '**Ajouter un nouvel utilisateur** : nom `gestvente`, mot de passe `MOT_DE_PASSE_BD` (deux fois) › **Créer un utilisateur**. Nom réel : `IDENTIFIANT_gestvente`.',
+    '**Ajouter un utilisateur à la base de données** : utilisateur `IDENTIFIANT_gestvente`, base `IDENTIFIANT_gestvente` › **Ajouter** ; cochez **TOUS LES PRIVILÈGES** › **Effectuer des modifications**.',
   ]),
   resultat(
-    'dans la liste **Bases de données actuelles**, la base `IDENTIFIANT_gestvente` a l’utilisateur `IDENTIFIANT_gestvente`.',
+    'dans la liste **Bases de données actuelles**, la base `IDENTIFIANT_gestvente` a l’utilisateur privilégié `IDENTIFIANT_gestvente`. La version du serveur (par exemple `11.4.14-MariaDB`) s’affiche sur la page d’accueil de **phpMyAdmin**.',
   ),
   ETAPE('Tester la connexion à la base', '5 min'),
   ...ssh(`
-psql -h 127.0.0.1 -U IDENTIFIANT_gestvente -d IDENTIFIANT_gestvente -c "select version();"
+mysql -h 127.0.0.1 -u IDENTIFIANT_gestvente -p IDENTIFIANT_gestvente -e "select version();"
 `),
   P(
-    'Le mot de passe `MOT_DE_PASSE_PG` est demandé (rien ne s’affiche pendant la saisie, c’est normal).',
+    'Le mot de passe `MOT_DE_PASSE_BD` est demandé (rien ne s’affiche pendant la saisie, c’est normal).',
   ),
-  resultat('une ligne commençant par `PostgreSQL 9.6`.'),
+  resultat('une ligne commençant par `11.4` et finissant par `MariaDB`.'),
   ...encadre('info', [
     'Utilisez toujours `127.0.0.1` et non `localhost` : `localhost` peut passer par IPv6 et être refusé.',
-    '**phpPgAdmin** (cPanel) permet de consulter les tables dans le navigateur. Ne modifiez jamais de données à la main : les appareils ne seraient pas synchronisés.',
+    '**phpMyAdmin** (cPanel) permet de consulter les tables dans le navigateur. Ne modifiez jamais de données à la main : les appareils ne seraient pas synchronisés.',
   ]),
 );
 
@@ -1127,7 +1127,7 @@ openssl rand -base64 64 | tr -dc 'A-Za-z0-9' | cut -c1-48; echo
   ),
   ...code(`
 # Base et Redis (étapes 11 à 13)
-DATABASE_URL=postgresql://IDENTIFIANT_gestvente:MOT_DE_PASSE_PG@127.0.0.1:5432/IDENTIFIANT_gestvente?schema=public
+DATABASE_URL=mysql://IDENTIFIANT_gestvente:MOT_DE_PASSE_BD@127.0.0.1:3306/IDENTIFIANT_gestvente
 REDIS_URL=redis://default:MOT_DE_PASSE_REDIS@127.0.0.1:PORT_REDIS
 REDIS_PREFIXE=gestvente
 
@@ -1171,7 +1171,7 @@ grep -n "MAJUSCULES\\|IDENTIFIANT\\|MOT_DE_PASSE\\|PORT_REDIS\\|SECRET_DE" ~/ges
   ...tableau(
     ['Variable', 'Rôle'],
     [
-      ['`DATABASE_URL`', 'Connexion à PostgreSQL.'],
+      ['`DATABASE_URL`', 'Connexion à la base MariaDB (`mysql://…`).'],
       ['`REDIS_URL`', 'Connexion à Redis.'],
       ['`REDIS_PREFIXE`', 'Préfixe des clés Redis.'],
       ['`JWT_SECRET`', 'Signature des sessions des utilisateurs.'],
@@ -1198,19 +1198,21 @@ ${ACTIVER}
 cd ~/gestvente/source/api
 pnpm exec prisma migrate deploy
 `),
-  resultat('la liste des 13 migrations puis `All migrations have been successfully applied.`'),
+  resultat(
+    'la migration `20261212000000_depart_mariadb` puis `All migrations have been successfully applied.`',
+  ),
   P(
-    'En cas d’erreur `P1000: Authentication failed`, la ligne `DATABASE_URL` du fichier `.env` est fausse. Affichez-la (le mot de passe est masqué par des étoiles) et testez-la avec `psql` :',
+    'En cas d’erreur `P1000: Authentication failed`, la ligne `DATABASE_URL` du fichier `.env` est fausse. Affichez-la (le mot de passe est masqué par des étoiles) et testez-la avec `mysql` :',
   ),
   ...ssh(`
 echo "Variable du shell : \${DATABASE_URL:-(aucune)}" | sed -E 's#(://[^:/@]*:)[^@]*@#\\1****@#'
 grep -n "DATABASE_URL" .env | sed -E 's#(://[^:/@]*:)[^@]*@#\\1****@#'
-psql "$(sed -n 's/^DATABASE_URL=//p' .env | sed 's/?schema=public//')" -c "select current_user;"
+mysql -h 127.0.0.1 -u "$(sed -n 's#^DATABASE_URL=mysql://\\([^:]*\\):.*#\\1#p' .env)" -p -e "select current_user();"
 `),
   P('La deuxième commande doit afficher exactement cette forme, avec vos valeurs :'),
   ...code(`
-1:DATABASE_URL=postgresql://IDENTIFIANT_gestvente:****@127.0.0.1:5432/
-IDENTIFIANT_gestvente?schema=public
+1:DATABASE_URL=mysql://IDENTIFIANT_gestvente:****@127.0.0.1:3306/
+IDENTIFIANT_gestvente
 `),
   P('(une seule ligne sur le serveur ; coupée ici pour tenir sur la page)'),
   ...tableau(
@@ -1221,15 +1223,15 @@ IDENTIFIANT_gestvente?schema=public
         'Une ancienne valeur a été définie dans le terminal et passe avant le `.env` : tapez `unset DATABASE_URL`, puis relancez la migration.',
       ],
       [
-        'La ligne `DATABASE_URL` n’a pas cette forme, ou l’utilisateur manque (`postgresql://:****@…`)',
+        'La ligne `DATABASE_URL` n’a pas cette forme, ou l’utilisateur manque (`mysql://:****@…`)',
         'Corrigez-la avec `nano .env` : rien avant `DATABASE_URL`, pas d’espace ni de guillemets, l’utilisateur complet (avec le préfixe `IDENTIFIANT_`) avant les `:`. Si Prisma affiche `(not available)` au lieu du nom d’utilisateur, c’est cette partie qui manque.',
       ],
       [
-        '`psql` répond `password authentication failed`',
-        'Le mot de passe du `.env` n’est pas celui de cPanel. Dans cPanel › **Bases de données PostgreSQL** › **Utilisateurs actuels**, cliquez sur **Changer le mot de passe** pour `IDENTIFIANT_gestvente`, collez `MOT_DE_PASSE_PG` du gestionnaire, puis recopiez-le dans `.env`.',
+        '`mysql` répond `Access denied for user`',
+        'Le mot de passe du `.env` n’est pas celui de cPanel. Dans cPanel › **Bases de données MySQL®** › **Utilisateurs actuels**, cliquez sur **Changer le mot de passe** pour `IDENTIFIANT_gestvente`, collez `MOT_DE_PASSE_BD` du gestionnaire, puis recopiez-le dans `.env`.',
       ],
       [
-        '`psql` affiche `IDENTIFIANT_gestvente` (une ligne `current_user`)',
+        '`mysql` affiche `IDENTIFIANT_gestvente@localhost` (une ligne `current_user()`)',
         'Le `.env` est bon : relancez `pnpm exec prisma migrate deploy` depuis `~/gestvente/source/api`.',
       ],
     ],
@@ -1442,11 +1444,9 @@ ajouter(
   ),
   ...ssh(`
 cat > ~/gestvente/scripts/sauvegarde.env <<'FIN'
-PGHOST=127.0.0.1
-PGPORT=5432
-PGUSER=IDENTIFIANT_gestvente
-PGPASSWORD=MOT_DE_PASSE_PG
-PGDATABASE=IDENTIFIANT_gestvente
+BD_UTILISATEUR=IDENTIFIANT_gestvente
+MYSQL_PWD=MOT_DE_PASSE_BD
+BD_NOM=IDENTIFIANT_gestvente
 SAUVEGARDE_CLE=SECOND_SECRET_DE_48_CARACTERES
 SAUVEGARDE_JOURS=14
 FIN
@@ -1472,8 +1472,9 @@ chiffrer() {
     -pass env:SAUVEGARDE_CLE -in "$1" -out "$2"
 }
 
-pg_dump --format=custom --no-owner -f "$TEMPORAIRE/base.dump"
-chiffrer "$TEMPORAIRE/base.dump" "$DOSSIER/base-$HORODATAGE.dump.enc"
+mysqldump -h 127.0.0.1 -u "$BD_UTILISATEUR" --single-transaction --no-tablespaces "$BD_NOM" \\
+  | gzip > "$TEMPORAIRE/base.sql.gz"
+chiffrer "$TEMPORAIRE/base.sql.gz" "$DOSSIER/base-$HORODATAGE.sql.gz.enc"
 tar -C "$HOME/gestvente/stockage" -czf "$TEMPORAIRE/fichiers.tar.gz" .
 chiffrer "$TEMPORAIRE/fichiers.tar.gz" "$DOSSIER/fichiers-$HORODATAGE.tar.gz.enc"
 find "$DOSSIER" -name '*.enc' -mtime +"$SAUVEGARDE_JOURS" -delete
@@ -1484,7 +1485,7 @@ chmod 700 ~/gestvente/scripts/sauvegarde.sh
 ls -lh ~/gestvente/sauvegardes
 `),
   resultat(
-    '`… sauvegarde AAAAMMJJ-HHMMSS terminée`, puis deux fichiers `base-….dump.enc` et `fichiers-….tar.gz.enc`.',
+    '`… sauvegarde AAAAMMJJ-HHMMSS terminée`, puis deux fichiers `base-….sql.gz.enc` et `fichiers-….tar.gz.enc`.',
   ),
   ETAPE('Programmer les tâches dans cPanel', '10 min'),
   ...actions([
@@ -1793,9 +1794,9 @@ dir C:\\Sauvegardes\\GestVente
 set -a; source ~/gestvente/scripts/sauvegarde.env; set +a
 cd ~/gestvente/sauvegardes
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:SAUVEGARDE_CLE \\
-  -in base-20261127-023000.dump.enc -out ~/base.dump
-pg_restore --clean --if-exists --no-owner -d "$PGDATABASE" ~/base.dump
-rm ~/base.dump
+  -in base-20261127-023000.sql.gz.enc -out ~/base.sql.gz
+gunzip -c ~/base.sql.gz | mysql -h 127.0.0.1 -u "$BD_UTILISATEUR" "$BD_NOM"
+rm ~/base.sql.gz
 `),
   P('Restaurez les fichiers (photos, justificatifs) si nécessaire :'),
   ...ssh(`
@@ -1868,7 +1869,7 @@ ajouter(
       ],
       [
         'Doute sur la sécurité du serveur',
-        'Changer le mot de passe cPanel ; le mot de passe PostgreSQL (cPanel, puis `.env` et `sauvegarde.env`) ; `JWT_SECRET` (tous les appareils devront se reconnecter) ; révoquer le jeton GitHub ; redémarrer l’API.',
+        'Changer le mot de passe cPanel ; le mot de passe de la base (cPanel, puis `.env` et `sauvegarde.env`) ; `JWT_SECRET` (tous les appareils devront se reconnecter) ; révoquer le jeton GitHub ; redémarrer l’API.',
       ],
     ],
     [3.5, 6.5],
@@ -1936,8 +1937,8 @@ ajouter(
         'Il doit être `~/gestvente/source/api/.env`.',
       ],
       [
-        '« password authentication failed »',
-        'Mot de passe ou hôte PostgreSQL',
+        '« Access denied for user »',
+        'Mot de passe ou hôte de la base MariaDB',
         '`127.0.0.1` ; mot de passe sans symbole ; utilisateur ajouté à la base avec tous les privilèges.',
       ],
       [
@@ -2003,7 +2004,7 @@ ajouter(
       [
         '`P1000: Authentication failed … (not available)`',
         'Ligne `DATABASE_URL` du `.env` fausse (utilisateur absent ou mal écrit, mot de passe différent de cPanel)',
-        'Suivre le tableau de l’étape 23 (affichage masqué de la ligne et test `psql`).',
+        'Suivre le tableau de l’étape 23 (affichage masqué de la ligne et test `mysql`).',
       ],
       [
         '`prisma migrate deploy` échoue',
@@ -2020,7 +2021,7 @@ ajouter(
   ),
   H2('19.1 Contacter le support o2switch'),
   P(
-    'Support en français, 24 h/24, par ticket depuis l’espace client ou par téléphone. Donnez : identifiant cPanel, sous-domaine concerné, heure du problème, message d’erreur exact. Le support gère l’hébergement (Node.js, PostgreSQL, Redis, pare-feu), pas le code de l’application.',
+    'Support en français, 24 h/24, par ticket depuis l’espace client ou par téléphone. Donnez : identifiant cPanel, sous-domaine concerné, heure du problème, message d’erreur exact. Le support gère l’hébergement (Node.js, MariaDB, Redis, pare-feu), pas le code de l’application.',
   ),
 );
 
@@ -2028,24 +2029,49 @@ ajouter(
   H1('20. Limites et plan d’évolution'),
   H2('20.1 Quand passer à un serveur privé (VPS)'),
   ...puces([
-    'o2switch annonce l’arrêt de PostgreSQL sur ses offres mutualisées ;',
     'plusieurs dizaines de commerces abonnés, ou des lenteurs alors que les ressources sont disponibles ;',
-    'besoin d’un Redis permanent ou d’une version récente de PostgreSQL.',
+    'besoin d’un Redis permanent.',
   ]),
   P(
-    'Le projet contient déjà tout le nécessaire : `docker-compose.prod.yml` (Caddy avec HTTPS automatique, API, site, PostgreSQL 17, Redis permanent, sauvegarde chiffrée) et le guide `docs/DEPLOIEMENT.md`.',
+    'Le projet contient déjà tout le nécessaire : `docker-compose.prod.yml` (Caddy avec HTTPS automatique, API, site, MariaDB 11.4, Redis permanent, sauvegarde chiffrée) et le guide `docs/DEPLOIEMENT.md`.',
   ),
   H2('20.2 Déménager'),
   ...actions([
     'Sauvegarde immédiate sur o2switch (17.2) et copie sur l’ordinateur (17.3).',
-    'Installer le nouveau serveur, restaurer la base (`pg_restore`) et les fichiers.',
+    'Installer le nouveau serveur, restaurer la base (`mysql` avec la sauvegarde `.sql.gz`) et les fichiers.',
     'Reprendre le même `JWT_SECRET` : les appareils restent connectés.',
     'Faire pointer `api.mondomaine.com` et `app.mondomaine.com` vers le nouveau serveur (DNS).',
   ]),
   H2('20.3 Variante : base récente hébergée ailleurs'),
   P(
-    'L’API peut rester chez o2switch et utiliser une base PostgreSQL récente d’un fournisseur spécialisé (région Europe) : remplacer `DATABASE_URL` (avec `sslmode=require`), restaurer la sauvegarde dans cette base, mettre à jour `sauvegarde.env`, redémarrer l’API.',
+    'L’API peut rester chez o2switch et utiliser une base MariaDB ou MySQL d’un fournisseur spécialisé (région Europe) : remplacer `DATABASE_URL`, restaurer la sauvegarde dans cette base, mettre à jour `sauvegarde.env`, redémarrer l’API.',
   ),
+  H2('20.4 Passer une installation PostgreSQL à MariaDB'),
+  P(
+    'Pour une installation faite avant décembre 2026 (base PostgreSQL). **La base MariaDB part vide** : les commerces, comptes et appareils sont à recréer. À faire avant d’avoir des clients réels, ou après avoir prévenu les commerçants.',
+  ),
+  ...actions([
+    'Créez la base et l’utilisateur MariaDB (étapes 11 et 12) et rangez `MOT_DE_PASSE_BD` dans le gestionnaire.',
+    'Dernière sauvegarde de l’ancienne base : `~/gestvente/scripts/sauvegarde.sh` (script PostgreSQL encore en place).',
+    'Dans `~/gestvente/source/api/.env`, remplacez **toute** la ligne `DATABASE_URL` par l’adresse MariaDB (étape 22) : `mysql://IDENTIFIANT_gestvente:MOT_DE_PASSE_BD@127.0.0.1:3306/IDENTIFIANT_gestvente`.',
+    'Recréez `sauvegarde.env` et `sauvegarde.sh` avec les commandes de l’étape 30 (version MariaDB).',
+    'Lancez la mise à jour : `~/gestvente/scripts/mettre-a-jour.sh`. Elle construit l’API et crée les tables MariaDB.',
+  ]),
+  resultat('`API en service` puis `Mise à jour terminée`.'),
+  P('Recréez ensuite le compte du concepteur (mot de passe affiché une fois) :'),
+  ...ssh(`
+${ACTIVER}
+cd ~/gestvente/source/api
+node dist/cli/initialiser.js
+`),
+  ...actions([
+    'Connectez-vous à l’espace concepteur, activez la double authentification, puis recréez les commerces, leur propriétaire et les codes d’autorisation des appareils.',
+    'Sur chaque téléphone ou ordinateur déjà utilisé : effacez les données du site (navigateur › paramètres du site › **Effacer les données**), puis autorisez à nouveau l’appareil.',
+    'Quand tout fonctionne, supprimez l’ancienne base dans cPanel › **Bases de données PostgreSQL**.',
+  ]),
+  ...encadre('attention', [
+    'Tant que le code installé est l’ancien (PostgreSQL), ne changez pas `DATABASE_URL` seul : l’API s’arrêterait. Changez-la juste avant de lancer `mettre-a-jour.sh`.',
+  ]),
 );
 
 // ── Annexes ─────────────────────────────────────────────────────────────────
@@ -2058,7 +2084,7 @@ ajouter(
       ['☐', 'cPanel en français, mot de passe changé, double authentification active', '4'],
       ['☐', 'IP autorisée, clé SSH importée et autorisée, `ssh o2switch` fonctionne', '5 à 7'],
       ['☐', 'Domaine relié, sous-domaines `app` et `api` créés, HTTPS actif et forcé', '8 à 10'],
-      ['☐', 'Base et utilisateur PostgreSQL, `select version()` → 9.6', '11, 12'],
+      ['☐', 'Base et utilisateur MariaDB, `select version()` → 11.4', '11, 12'],
       ['☐', 'Redis démarré, `PONG`', '13'],
       ['☐', 'Jeton GitHub, code cloné, `git pull` sans mot de passe', '14, 15'],
       [
@@ -2119,7 +2145,7 @@ ajouter(
         'Paire de fichiers (publique / privée) qui remplace le mot de passe pour le SSH.',
       ],
       ['Passenger', 'Le logiciel d’o2switch qui lance l’API Node.js et la relie au sous-domaine.'],
-      ['PostgreSQL', 'La base de données de l’application.'],
+      ['MariaDB', 'La base de données de l’application (compatible MySQL).'],
       ['Redis', 'Mémoire rapide pour les files d’envoi et les tâches planifiées.'],
       [
         'Migration',
@@ -2139,10 +2165,10 @@ ajouter(
   H1('Annexe D. Sources'),
   ...puces([
     'FAQ o2switch — Déployer une application NodeJS : faq.o2switch.fr/cpanel/logiciels/hebergement-nodejs-multi-version/',
-    'FAQ o2switch — Bases de données PostgreSQL (version 9.6, page du 2 mai 2025) : faq.o2switch.fr/cpanel/bases-de-donnees/postgresql/',
+    'FAQ o2switch — Bases de données MySQL / MariaDB : faq.o2switch.fr/cpanel/bases-de-donnees/',
     'FAQ o2switch — Instance privée de Redis : faq.o2switch.fr/cpanel/o2switch/redis/',
     'FAQ o2switch — Autorisation SSH : faq.o2switch.fr/cpanel/outils/exception-parefeu/',
-    'Prisma 7 — bases prises en charge (PostgreSQL 9.6 à 18) : prisma.io/docs/orm/v7/reference/supported-databases',
+    'Prisma 7 — bases prises en charge (MariaDB 10.0 et plus) : prisma.io/docs/orm/v7/reference/supported-databases',
     'Projet — `docs/DEPLOIEMENT.md`, `docker-compose.prod.yml`, `deploy/`.',
   ]),
 );

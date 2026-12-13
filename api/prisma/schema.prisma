@@ -1,4 +1,4 @@
-// Schéma de la base PostgreSQL d'Adil-gestVentephone.
+// Schéma de la base MariaDB (MySQL) d'Adil-gestVentephone (o2switch : MariaDB 11.4).
 // Après chaque modification : pnpm db:migrate (ne jamais éditer une migration déjà poussée).
 //
 // Conventions :
@@ -16,7 +16,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
 }
 
 // ─── Énumérations ────────────────────────────────────────────────────────────
@@ -247,46 +247,46 @@ enum StatutOperationSync {
 
 /// Compte du propriétaire : regroupe ses boutiques, employés et données.
 model Commerce {
-  id                String         @id @default(uuid())
+  id                String          @id @default(uuid())
   nom               String
   telephone         String?
   adresse           String?
   /// Code de la monnaie des montants (GNF par défaut).
-  monnaie           String         @default("GNF")
+  monnaie           String          @default("GNF")
   /// Métier : choisit le sous-domaine, le catalogue de départ et les modules (IMEI, troc…).
   secteur           SecteurActivite @default(TELEPHONIE)
   /// Indicatif ajouté aux numéros saisis sans indicatif.
-  indicatif         String         @default("+224")
-  fuseau            String         @default("Africa/Conakry")
+  indicatif         String          @default("+224")
+  fuseau            String          @default("Africa/Conakry")
   /// Remise maximale (en %) qu'un vendeur peut accorder sans le gérant.
-  remiseMaxVendeur  Int            @default(5)
+  remiseMaxVendeur  Int             @default(5)
   /// Remise maximale (en %) qu'un gérant peut accorder.
-  remiseMaxGerant   Int            @default(15)
-  statut            StatutCommerce @default(ACTIF)
+  remiseMaxGerant   Int             @default(15)
+  statut            StatutCommerce  @default(ACTIF)
   /// Motif affiché au commerçant (suspension, suppression).
-  motifStatut       String?
+  motifStatut       String?         @db.Text
   statutModifieLe   DateTime?
   /// Fin de l'abonnement en cours (vide : sans échéance). Échéance + délai de grâce dépassés : accès coupé.
   abonnementJusquAu DateTime?
   /// Fin de la période d'essai offerte à la création.
   essaiJusquAu      DateTime?
   /// Délai (jours après la vente) pour un retour ou un échange ; au-delà, seul un appareil en panne sous garantie s'échange.
-  delaiRetourJours  Int            @default(7)
+  delaiRetourJours  Int             @default(7)
   /// Hausse maximale (en %) de la valeur de reprise proposée qu'un vendeur accorde sans le gérant.
-  repriseMaxVendeur Int            @default(10)
+  repriseMaxVendeur Int             @default(10)
   /// Rappel des tranches N jours avant l'échéance (0 : aucun).
-  rappelJoursAvant  Int            @default(3)
+  rappelJoursAvant  Int             @default(3)
   /// Relances de retard au plus par tranche (une tous les 7 jours).
-  relancesMax       Int            @default(4)
-  canalRappels      CanalMessage   @default(SMS)
+  relancesMax       Int             @default(4)
+  canalRappels      CanalMessage    @default(SMS)
   /// Pénalité de retard (activée par le propriétaire) : montant fixe ou % de la tranche.
-  penaliteActive    Boolean        @default(false)
-  penaliteType      TypePenalite   @default(FIXE)
-  penaliteValeur    Int            @default(0)
+  penaliteActive    Boolean         @default(false)
+  penaliteType      TypePenalite    @default(FIXE)
+  penaliteValeur    Int             @default(0)
   /// Jours de retard tolérés avant la pénalité.
-  penaliteGrace     Int            @default(3)
-  creeLe            DateTime       @default(now())
-  modifieLe         DateTime       @updatedAt
+  penaliteGrace     Int             @default(3)
+  creeLe            DateTime        @default(now())
+  modifieLe         DateTime        @updatedAt
 
   boutiques           Boutique[]
   utilisateurs        Utilisateur[]
@@ -627,7 +627,7 @@ model MouvementStock {
   /// Opération à l'origine du mouvement (vente, achat, transfert…).
   referenceType String?
   referenceId   String?
-  motif         String?
+  motif         String?       @db.Text
   utilisateurId String?
   creeLe        DateTime      @default(now())
 
@@ -646,7 +646,7 @@ model Inventaire {
   commerceId  String
   boutiqueId  String
   statut      StatutInventaire @default(EN_COURS)
-  motif       String?
+  motif       String?          @db.Text
   valideLe    DateTime?
   valideParId String?
   creeLe      DateTime         @default(now())
@@ -667,7 +667,7 @@ model LigneInventaire {
   articleId         String?
   quantiteTheorique Int
   quantiteComptee   Int?
-  motifEcart        String?
+  motifEcart        String?  @db.Text
   modifieLe         DateTime @updatedAt
 
   inventaire Inventaire @relation(fields: [inventaireId], references: [id])
@@ -689,7 +689,7 @@ model Client {
   typePiece     TypePiece?
   numeroPiece   String?
   photoPieceCle String?
-  adresse       String?
+  adresse       String?    @db.Text
   /// Plafond de crédit fixé par le propriétaire (nul = pas de crédit autorisé).
   plafondCredit BigInt?
   /// Avoirs non utilisés (retours remboursés en avoir), utilisables comme paiement.
@@ -718,7 +718,7 @@ model Garant {
   telephone   String
   typePiece   TypePiece?
   numeroPiece String?
-  adresse     String?
+  adresse     String?    @db.Text
   lien        String?
   creeLe      DateTime   @default(now())
   modifieLe   DateTime   @updatedAt
@@ -735,8 +735,8 @@ model Fournisseur {
   commerceId String
   nom        String
   telephone  String?
-  adresse    String?
-  note       String?
+  adresse    String?  @db.Text
+  note       String?  @db.Text
   archive    Boolean  @default(false)
   creeLe     DateTime @default(now())
   modifieLe  DateTime @updatedAt
@@ -763,7 +763,7 @@ model Achat {
   montantPaye   BigInt      @default(0)
   /// Paiements au fournisseur : [{ date, montant, moyen, reference }].
   paiements     Json        @default("[]")
-  note          String?
+  note          String?     @db.Text
   creeLe        DateTime    @default(now())
   modifieLe     DateTime    @updatedAt
   creeParId     String?
@@ -820,11 +820,11 @@ model Vente {
   codePublic      String?     @unique
   annuleLe        DateTime?
   annuleParId     String?
-  motifAnnulation String?
+  motifAnnulation String?     @db.Text
   /// Coordonnées du client saisies à la vente ou sur la facture (facultatives).
   nomClient       String?
   contactClient   String?
-  adresseClient   String?
+  adresseClient   String?     @db.Text
   /// Une facture a été émise (espace Factures de l'application).
   factureEmise    Boolean     @default(false)
   creeLe          DateTime    @default(now())
@@ -897,7 +897,7 @@ model Retour {
   boutiqueId             String
   venteId                String
   type                   TypeRetour
-  motif                  String
+  motif                  String         @db.Text
   etatAppareil           EtatRetour     @default(INTACT)
   /// Valeur des articles rendus (prix payé, remise déduite au prorata).
   valeur                 BigInt         @default(0)
@@ -962,11 +962,11 @@ model Caisse {
   /// Montants attendus à la clôture, par moyen de paiement.
   theorique             Json?
   ecart                 BigInt?
-  commentaire           String?
+  commentaire           String?      @db.Text
   valideParId           String?
   valideLe              DateTime?
   /// Remarque du gérant à la validation.
-  commentaireValidation String?
+  commentaireValidation String?      @db.Text
   /// Appareil sur lequel la caisse a été ouverte.
   appareilId            String?
   creeLe                DateTime     @default(now())
@@ -991,7 +991,7 @@ model Depense {
   /// Caisse d'où l'argent est sorti (nul = payée hors caisse).
   caisseId        String?
   categorie       CategorieDepense
-  libelle         String
+  libelle         String           @db.Text
   montant         BigInt
   /// Moyen de paiement de la dépense (sort de ce compte de la caisse).
   moyen           MoyenPaiement    @default(ESPECES)
@@ -1022,14 +1022,14 @@ model Troc {
   articleId       String?
   modeleId        String?
   /// Remarques sur l'appareil (rayures, accessoires, compte retiré…).
-  note            String        @default("")
+  note            String        @default("") @db.Text
   imei            String
   etatEcran       EtatComposant
   etatBatterie    EtatComposant
   etatBoitier     EtatComposant
   fonctionne      Boolean
   etatGlobal      EtatReprise
-  photoCles       String[]
+  photoCles       Json
   valeurProposee  BigInt
   valeurRetenue   BigInt
   /// Gérant qui a validé un ajustement au-delà de la limite du vendeur.
@@ -1074,7 +1074,7 @@ model ImeiSignale {
   commerceId String
   imei       String
   motif      MotifImeiSignale
-  note       String?
+  note       String?          @db.Text
   actif      Boolean          @default(true)
   creeLe     DateTime         @default(now())
   modifieLe  DateTime         @updatedAt
@@ -1175,10 +1175,10 @@ model Transfert {
   boutiqueDepartId  String
   boutiqueArriveeId String
   statut            StatutTransfert @default(DEMANDE)
-  note              String?
+  note              String?         @db.Text
   /// Remarque de la boutique d'arrivée (écarts constatés).
-  noteReception     String?
-  motifAnnulation   String?
+  noteReception     String?         @db.Text
+  motifAnnulation   String?         @db.Text
   envoyeLe          DateTime?
   envoyeParId       String?
   recuLe            DateTime?
@@ -1223,14 +1223,14 @@ model Message {
   canal                CanalMessage
   type                 TypeMessage
   destinataire         String
-  contenu              String
+  contenu              String        @db.Text
   /// Valeurs des variables (paramètres du modèle WhatsApp, bascule vers le SMS).
   variables            Json?
   statut               StatutMessage @default(EN_ATTENTE)
   essais               Int           @default(0)
   cout                 BigInt?
   referenceFournisseur String?
-  erreur               String?
+  erreur               String?       @db.Text
   /// Opération à l'origine du message (vente, échéance…).
   referenceType        String?
   referenceId          String?
@@ -1252,7 +1252,7 @@ model ModeleMessage {
   commerceId   String
   type         TypeMessage
   canal        CanalMessage
-  texte        String
+  texte        String       @db.Text
   modifieLe    DateTime     @updatedAt
   modifieParId String?
 
@@ -1294,7 +1294,7 @@ model OperationSync {
   contenu       Json
   statut        StatutOperationSync
   /// Raison d'un rejet ou d'un conflit.
-  motif         String?
+  motif         String?             @db.Text
   /// Date de l'opération sur l'appareil.
   faiteLe       DateTime
   recueLe       DateTime            @default(now())
@@ -1313,6 +1313,12 @@ model OperationSync {
 /// Journal des changements des données synchronisées (descente vers les appareils).
 /// Écrit dans la même transaction que la modification, sous un verrou par commerce :
 /// les numéros (seq) d'un commerce sont validés dans l'ordre, aucun n'est sauté.
+/// Verrou des écritures d'un commerce jusqu'à la fin de la transaction (voir JournalService).
+/// Une ligne par commerce, sans clé étrangère.
+model VerrouCommerce {
+  commerceId String @id
+}
+
 model Changement {
   seq        BigInt   @id @default(autoincrement())
   commerceId String
@@ -1332,27 +1338,27 @@ model Changement {
 /// Concepteur de la plateforme : gère les commerces abonnés et leurs boutiques,
 /// sans accès à leurs ventes ni à leurs clients.
 model Concepteur {
-  id                String    @id @default(uuid())
-  nom               String
-  identifiant       String    @unique
-  motDePasseHash    String
-  actif             Boolean   @default(true)
-  derniereConnexion DateTime?
-  creeLe            DateTime  @default(now())
-  modifieLe         DateTime  @updatedAt
+  id                    String    @id @default(uuid())
+  nom                   String
+  identifiant           String    @unique
+  motDePasseHash        String
+  actif                 Boolean   @default(true)
+  derniereConnexion     DateTime?
+  creeLe                DateTime  @default(now())
+  modifieLe             DateTime  @updatedAt
   /// Mot de passe provisoire (créé ou réinitialisé par un autre concepteur) : à changer.
-  doitChangerMotDePasse Boolean @default(false)
+  doitChangerMotDePasse Boolean   @default(false)
   /// Compte protégé (adil-groupe) : dernier changement du mot de passe sur le serveur (expire après 6 mois).
-  motDePasseChangeLe DateTime?
+  motDePasseChangeLe    DateTime?
   /// Double authentification (application TOTP) : secret chiffré, actif une fois confirmé.
-  totpSecret        String?
-  totpActif         Boolean   @default(false)
+  totpSecret            String?   @db.Text
+  totpActif             Boolean   @default(false)
   /// Dernier pas de 30 s accepté : un même code ne sert qu'une fois.
-  totpDernierPas    Int?
+  totpDernierPas        Int?
   /// Compte supprimé : plus de connexion ; ce qu'il a créé (commerces…) est gardé.
-  supprimeLe        DateTime?
+  supprimeLe            DateTime?
   /// Concepteur qui a créé ce compte (null : ligne de commande).
-  creeParId         String?
+  creeParId             String?
 }
 
 /// Rapport consolidé produit automatiquement (chaque semaine, chaque mois), à télécharger.
@@ -1409,7 +1415,7 @@ model DemandeMotDePasse {
   commerceId    String
   /// Numéro laissé par le commerçant pour être rappelé (facultatif).
   contact       String?
-  message       String?
+  message       String?                 @db.Text
   statut        StatutDemandeMotDePasse @default(EN_ATTENTE)
   ip            String?
   creeLe        DateTime                @default(now())
@@ -1424,7 +1430,7 @@ model DemandeMotDePasse {
 /// Réglages de la plateforme (contact du concepteur affiché aux commerçants…).
 model ReglagePlateforme {
   cle       String   @id
-  valeur    String
+  valeur    String   @db.Text
   modifieLe DateTime @updatedAt
 }
 

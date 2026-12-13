@@ -6,6 +6,7 @@ import { completerImei } from '@gestvente/commun';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { PrismaService } from '../src/prisma/prisma.service.js';
+import { creerParLots } from '../src/prisma/creer-puis-relire.js';
 import {
   connecter,
   creerCommerce,
@@ -41,8 +42,8 @@ describe('Performance du serveur (e2e)', () => {
       data: { commerceId, nom: 'Téléphones', type: 'TELEPHONE' },
     });
     for (let i = 0; i < 10_000; i++) produits.push(randomUUID());
-    await prisma.produit.createMany({
-      data: produits.map((id, i) => ({
+    await creerParLots(
+      produits.map((id, i) => ({
         id,
         commerceId,
         type: 'TELEPHONE' as const,
@@ -52,23 +53,24 @@ describe('Performance du serveur (e2e)', () => {
         prixDetail: 1_000_000,
         prixGros: 950_000,
       })),
-    });
-    await prisma.stock.createMany({
-      data: produits.map((produitId) => ({ produitId, boutiqueId: d.boutiqueA.id, quantite: 2 })),
-    });
+      (data) => prisma.produit.createMany({ data }),
+    );
+    await creerParLots(
+      produits.map((produitId) => ({ produitId, boutiqueId: d.boutiqueA.id, quantite: 2 })),
+      (data) => prisma.stock.createMany({ data }),
+    );
     for (let j = 0; j < 20_000; j++) articles.push(randomUUID());
-    for (let lot = 0; lot < 20_000; lot += 5_000) {
-      await prisma.article.createMany({
-        data: articles.slice(lot, lot + 5_000).map((id, k) => ({
-          id,
-          commerceId,
-          produitId: produits[(lot + k) % 10_000],
-          boutiqueId: d.boutiqueA.id,
-          imei: completerImei(`8${base}${String(lot + k).padStart(7, '0')}`),
-          prixAchat: 900_000,
-        })),
-      });
-    }
+    await creerParLots(
+      articles.map((id, k) => ({
+        id,
+        commerceId,
+        produitId: produits[k % 10_000],
+        boutiqueId: d.boutiqueA.id,
+        imei: completerImei(`8${base}${String(k).padStart(7, '0')}`),
+        prixAchat: 900_000,
+      })),
+      (data) => prisma.article.createMany({ data }),
+    );
     vendeur = await connecter(app, d.vendeurA.identifiant);
     proprietaire = await connecter(app, d.proprietaire.identifiant);
   }, 300_000);

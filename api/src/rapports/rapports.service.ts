@@ -115,10 +115,10 @@ export class RapportsService {
         select: { produitId: true, prixAchat: true, prixRevente: true },
       }),
       this.prisma.$queryRaw<{ produitId: string; derniere: Date }[]>`
-        SELECT l."produitId", MAX(v."dateVente") AS derniere
-          FROM "LigneVente" l JOIN "Vente" v ON v.id = l."venteId"
-         WHERE v."boutiqueId" = ${boutiqueId} AND v.statut = 'VALIDEE'
-         GROUP BY l."produitId"`,
+        SELECT l.produitId, MAX(v.dateVente) AS derniere
+          FROM LigneVente l JOIN Vente v ON v.id = l.venteId
+         WHERE v.boutiqueId = ${boutiqueId} AND v.statut = 'VALIDEE'
+         GROUP BY l.produitId`,
     ]);
     const r = rapportStock(
       produits.map((p) => {

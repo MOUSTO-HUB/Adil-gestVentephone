@@ -9,16 +9,14 @@
 import { randomUUID } from 'node:crypto';
 import { completerImei } from '@gestvente/commun';
 import { hash } from '@node-rs/argon2';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { clientPrismaAutonome } from '../src/prisma/client-autonome.js';
 import { config } from 'dotenv';
 import { installerCatalogueReference } from '../src/catalogue/installer-reference.js';
-import { PrismaClient, Role, TypeClient, TypePiece } from '../src/generated/prisma/client.js';
+import { Role, TypeClient, TypePiece } from '../src/generated/prisma/client.js';
 
 config({ path: ['.env', '../.env'], quiet: true });
 
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+const prisma = clientPrismaAutonome();
 
 interface VarianteTelephone {
   marque: string;

@@ -66,7 +66,7 @@ export class AideConnexionService {
   /** Enregistre la demande si le compte existe ; une demande en attente est mise à jour. */
   async demander(identifiant: string, contact: string | null, message: string | null) {
     const utilisateur = await this.prisma.utilisateur.findFirst({
-      where: { identifiant: { equals: identifiant.trim(), mode: 'insensitive' } },
+      where: { identifiant: { equals: identifiant.trim() } },
     });
     if (!utilisateur) return REPONSE_DEMANDE;
     const donnees = { contact: contact?.trim() || null, message: message?.trim() || null };

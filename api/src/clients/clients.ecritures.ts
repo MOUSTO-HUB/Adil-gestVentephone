@@ -160,7 +160,7 @@ export async function enregistrerFournisseur(
   const existant = await tx.fournisseur.findUnique({ where: { id: d.id } });
   if (existant && existant.commerceId !== commerceId) return rejet('Identifiant déjà utilisé.');
   const doublon = await tx.fournisseur.findFirst({
-    where: { commerceId, nom: { equals: d.nom, mode: 'insensitive' }, id: { not: d.id } },
+    where: { commerceId, nom: { equals: d.nom }, id: { not: d.id } },
   });
   if (doublon) return rejet(`Le fournisseur « ${doublon.nom} » existe déjà.`);
   const champs = {
