@@ -347,11 +347,9 @@ const contenu = [
   ),
   puce('Supprimez l’ancienne ligne `postgresql://…` si elle est encore là.'),
   puce(
-    'Mot de passe avec des signes comme `@`, `:`, `/`, `#` ou `%` : le plus simple est de le changer dans cPanel pour un long mot de passe fait de lettres et de chiffres.',
+    'Mot de passe avec des signes comme `#`, `?` ou `%` : l’étape 4 les écrit comme il faut dans l’adresse. Seuls `@` et `/` ne passent pas : dans ce cas, changez le mot de passe dans cPanel.',
   ),
-  puce(
-    'Ne changez rien d’autre : le script de l’étape 4 règle lui-même `URL_PUBLIQUE` et `APP_ORIGIN`.',
-  ),
+  puce('Ne changez rien d’autre : l’étape 4 règle elle-même `URL_PUBLIQUE` et `APP_ORIGIN`.'),
   puce('Enregistrer : **Ctrl+O**, puis **Entrée**. Quitter : **Ctrl+X**.'),
 
   H1('Étape 4 — Lancer la préparation (SSH)'),
@@ -392,7 +390,7 @@ bash deploy/o2switch/preparer-mariadb.sh`),
       ['`.htaccess absent ou incomplet`', 'Reprenez l’étape 28 du guide de déploiement.'],
       [
         '`nouvelle clé de sauvegarde`',
-        'Aucune ancienne clé n’a été trouvée. Copiez la valeur `SAUVEGARDE_CLE` du fichier `~/gestvente/scripts/sauvegarde.env` dans votre gestionnaire de mots de passe.',
+        'Ce n’est pas une erreur : aucune ancienne clé n’a été trouvée, une nouvelle est créée. Copiez la valeur `SAUVEGARDE_CLE` du fichier `~/gestvente/scripts/sauvegarde.env` dans votre gestionnaire de mots de passe.',
       ],
       [
         '`git pull` : `local changes would be overwritten`',
@@ -420,6 +418,10 @@ bash deploy/o2switch/preparer-mariadb.sh`),
       [
         '`l’API ne répond pas`',
         'cPanel › Setup Node.js App › **Restart**, puis relancez le script. Si l’erreur revient, lisez le journal : `tail -n 50 ~/gestvente/journaux/api.log`',
+      ],
+      [
+        '`P1013 … invalid port number`',
+        'Le mot de passe contient un signe spécial mal écrit : refaites l’étape 4, puis relancez la mise à jour.',
       ],
       [
         '`environnement Node.js introuvable`',

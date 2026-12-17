@@ -4,7 +4,7 @@
 #   bash ~/gestvente/source/deploy/o2switch/preparer-mariadb.sh [domaine]
 #
 #  1. contrôle DATABASE_URL (mysql://…), la connexion et l'état de la base ;
-#  2. règle URL_PUBLIQUE et APP_ORIGIN dans api/.env (copie gardée dans scripts/) ;
+#  2. règle DATABASE_URL (signes spéciaux encodés), URL_PUBLIQUE et APP_ORIGIN dans api/.env (copie gardée dans scripts/) ;
 #  3. passe la sauvegarde à MariaDB en gardant la clé de chiffrement ;
 #  4. contrôle les sous-domaines, le .htaccess du site et celui de l'API.
 # Aucun mot de passe ni clé n'est affiché.
@@ -18,6 +18,7 @@
   SCRIPTS="$HOME/gestvente/scripts"
   ENV_SAUVEGARDE="$SCRIPTS/sauvegarde.env"
   A_FAIRE=()
+  A_NOTER=()
 
   etape() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
   ok() { printf '  OK : %s\n' "$*"; }
@@ -27,8 +28,22 @@
   }
   # Valeur d'une variable du .env (dernière occurrence, sans guillemets) : lire <fichier> <nom>.
   lire() { sed -n "s/^$2=//p" "$1" | tail -n 1 | tr -d '\r"'"'"; }
-  # « %40 » → « @ »
-  decoder() { printf '%b' "${1//%/\\x}"; }
+  # « %40 » → « @ » ; un « % » qui n'est pas suivi de deux chiffres hexadécimaux est gardé.
+  decoder() {
+    local texte="${1//\\/\\\\}"
+    printf '%b' "$(printf '%s' "$texte" | sed -E 's/%([0-9A-Fa-f]{2})/\\x\1/g')"
+  }
+  # « # » → « %23 » : sans cela, # et ? coupent l'adresse (Prisma : P1013, invalid port number).
+  encoder() {
+    local LC_ALL=C texte="$1" i c
+    for ((i = 0; i < ${#texte}; i++)); do
+      c="${texte:i:1}"
+      case "$c" in
+        [A-Za-z0-9._~-]) printf '%s' "$c" ;;
+        *) printf '%%%02X' "$(($(printf '%d' "'$c") & 255))" ;;
+      esac
+    done
+  }
 
   [ -f "$ENV_API" ] || erreur "fichier introuvable : $ENV_API"
   mkdir -p "$SCRIPTS"
@@ -43,6 +58,7 @@
   HOTE="${BASH_REMATCH[4]}"
   PORT="${BASH_REMATCH[6]:-3306}"
   BASE="$(decoder "${BASH_REMATCH[7]}")"
+  ADRESSE_SURE="${BASH_REMATCH[1]}://$(encoder "$UTILISATEUR"):$(encoder "$MOT_DE_PASSE")@$HOTE:$PORT/$(encoder "$BASE")${BASH_REMATCH[8]}"
   CLIENT="$(command -v mariadb || command -v mysql)" || erreur "commande mysql introuvable"
   sql() {
     MYSQL_PWD="$MOT_DE_PASSE" "$CLIENT" --protocol=TCP -h "$HOTE" -P "$PORT" -u "$UTILISATEUR" \
@@ -64,17 +80,25 @@
   etape "2/4 Adresses dans api/.env"
   COPIE="$SCRIPTS/env-avant-$(date +%Y%m%d-%H%M%S)"
   cp "$ENV_API" "$COPIE"
-  regler() {
+  ecrire() {
     # Une seule ligne par variable ; contenu réécrit sur place (droits du fichier gardés).
     local reste
     reste="$(grep -v "^$1=" "$ENV_API" || true)"
     printf '%s\n%s=%s\n' "$reste" "$1" "$2" >"$ENV_API"
+  }
+  regler() {
+    ecrire "$1" "$2"
     ok "$1=$2"
   }
+  # Jamais affichée : elle contient le mot de passe.
+  if [ "$ADRESSE" = "$ADRESSE_SURE" ]; then
+    ok "DATABASE_URL bien écrite"
+  else
+    ok "DATABASE_URL corrigée (signes spéciaux du mot de passe encodés)"
+  fi
+  ecrire DATABASE_URL "$ADRESSE_SURE"
   regler URL_PUBLIQUE "https://api.$DOMAINE"
   regler APP_ORIGIN "https://app.$DOMAINE,https://*.$DOMAINE"
-  [ "$(grep -c '^DATABASE_URL=' "$ENV_API")" = 1 ] ||
-    A_FAIRE+=("api/.env contient plusieurs lignes DATABASE_URL : gardez seulement la ligne mysql://")
   chmod 600 "$ENV_API"
   ok "ancien fichier gardé : $COPIE"
 
@@ -91,7 +115,7 @@
   fi
   if [ -z "$CLE" ]; then
     CLE="$(openssl rand -hex 24)"
-    A_FAIRE+=("nouvelle clé de sauvegarde : rangez SAUVEGARDE_CLE ($ENV_SAUVEGARDE) dans votre gestionnaire de mots de passe")
+    A_NOTER+=("nouvelle clé de sauvegarde : rangez SAUVEGARDE_CLE ($ENV_SAUVEGARDE) dans votre gestionnaire de mots de passe")
   else
     ok "clé de chiffrement conservée"
   fi
@@ -124,6 +148,10 @@
     A_FAIRE+=("cPanel › Setup Node.js App › crayon : Application URL = api.$DOMAINE, chemin vide › Save › Restart")
   fi
 
+  if [ "${#A_NOTER[@]}" -gt 0 ]; then
+    printf '\n\033[33mÀ noter (ne bloque pas la mise à jour) :\033[0m\n'
+    printf '  - %s\n' "${A_NOTER[@]}"
+  fi
   if [ "${#A_FAIRE[@]}" -gt 0 ]; then
     printf '\n\033[33mÀ régler avant la mise à jour :\033[0m\n'
     printf '  - %s\n' "${A_FAIRE[@]}"
