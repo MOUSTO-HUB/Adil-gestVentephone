@@ -11,6 +11,19 @@ describe('texteClair', () => {
     );
   });
 
+  it('un nombre en tête de phrase n’est pas un code d’erreur', () => {
+    const message = '229 article(s) sans prix : saisissez vos prix de vente.';
+    expect(texteClair(message)).toBe(message);
+    for (const code of ['404', '404 Not Found', '500: panne', '502 Bad Gateway']) {
+      expect(texteClair(code)).toBe(MESSAGES.inattendue);
+    }
+  });
+
+  it('session expirée : pas prise pour une coupure réseau', () => {
+    expect(texteClair(MESSAGES.session)).toBe(MESSAGES.session);
+    expect(texteClair('connect ECONNREFUSED 127.0.0.1')).toBe(MESSAGES.reseau);
+  });
+
   it('traduit les erreurs de la base locale', () => {
     expect(
       texteClair(

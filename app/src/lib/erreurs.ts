@@ -24,10 +24,16 @@ const BASE_LOCALE =
   /wasm|webassembly|vfs|access ?handle|createsyncaccesshandle|opfs|sqlite|indexeddb|nomodificationallowed|quotaexceeded|aborted\(/i;
 /** Coupures réseau, quel que soit le navigateur ou le téléphone. */
 const RESEAU =
-  /failed to fetch|network ?(error|request)|networkerror|load failed|net::|timed? ?out|econn|enotfound|internet|injoignable|offline/i;
+  /failed to fetch|network ?(error|request)|networkerror|load failed|net::|timed? ?out|\beconn|enotfound|internet|injoignable|offline/i;
 /** Texte technique ou en anglais : à ne jamais montrer tel quel. */
 const TECHNIQUE =
-  /\b(error|failed|failure|must be|should be|cannot|can't|invalid|unexpected|undefined|null|is not|exception|typeerror|syntaxerror|referenceerror|json|token|status|request|response|property|object|function|forbidden|unauthorized|not found|bad request|internal server)\b|erreur \d{3}|^\s*\d{3}\b|[{}<>]|\w+Error\b/i;
+  /\b(error|failed|failure|must be|should be|cannot|can't|invalid|unexpected|undefined|null|is not|exception|typeerror|syntaxerror|referenceerror|json|token|status|request|response|property|object|function|forbidden|unauthorized|not found|bad request|internal server)\b|erreur \d{3}|[{}<>]|\w+Error\b/i;
+
+/**
+ * Code HTTP en tête (« 404 », « 500: … », « 502 Bad Gateway »), mais pas un nombre suivi d'une
+ * phrase : « 229 article(s) sans prix… » est un vrai message.
+ */
+const CODE_EN_TETE = /^\s*[1-5]\d{2}\s*(?:$|[:,–-]|[A-Z])/;
 
 /** Mots anglais courants : un message en anglais n'est jamais montré tel quel. */
 const ANGLAIS =
@@ -55,7 +61,7 @@ export function texteClair(texte: string | null | undefined): string {
   if (!t) return MESSAGES.inattendue;
   if (BASE_LOCALE.test(t)) return MESSAGES.baseLocale;
   if (RESEAU.test(t)) return MESSAGES.reseau;
-  if (TECHNIQUE.test(t) || ANGLAIS.test(t)) return MESSAGES.inattendue;
+  if (TECHNIQUE.test(t) || CODE_EN_TETE.test(t) || ANGLAIS.test(t)) return MESSAGES.inattendue;
   return t;
 }
 

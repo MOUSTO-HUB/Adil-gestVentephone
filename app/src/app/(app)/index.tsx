@@ -130,7 +130,9 @@ export default function Accueil() {
 
       {jour?.sansPrix ? (
         <>
+          {/* Une étape à faire, pas une erreur. */}
           <Message
+            type="info"
             texte={`${jour.sansPrix} article(s) sans prix : saisissez vos prix de vente (et vos quantités en stock) avant de les vendre.`}
           />
           <Bouton
