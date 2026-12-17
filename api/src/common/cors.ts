@@ -2,14 +2,14 @@ import type { CorsOptions } from '@nestjs/common/interfaces/external/cors-option
 
 const echapper = (texte: string) => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** « https://*.adil-groupe.com » : un seul niveau de sous-domaine, même protocole. */
+/** « https://*.adil-gestionventephone.com » : un seul niveau de sous-domaine, même protocole. */
 const motifOrigine = (origine: string) =>
   new RegExp(`^${origine.split('*').map(echapper).join('[a-z0-9-]+')}$`);
 
 /**
  * CORS de l'API : seules les origines du site (APP_ORIGIN, séparées par des virgules).
- * Une origine « https://*.adil-groupe.com » accepte tous les sous-domaines d'un niveau
- * (un par métier : phone, librairie…), sans le domaine lui-même ni http.
+ * Une origine « https://*.adil-gestionventephone.com » accepte tous les sous-domaines d'un niveau
+ * (un par métier : app, gestionlibrairie…), sans le domaine lui-même ni http.
  * `credentials` : le site envoie les cookies de l'hébergeur (défi anti-robots d'o2switch,
  * cookie `o2s-chl`) ; l'API, elle, n'utilise aucun cookie (jeton dans l'en-tête Authorization).
  */

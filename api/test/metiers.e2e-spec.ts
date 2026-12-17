@@ -109,12 +109,12 @@ describe('Métiers : téléphonie, librairie… (e2e)', () => {
     const refus = await connexionSurSite('TELEPHONIE');
     expect(refus.status).toBe(403);
     expect(refus.body.code).toBe('AUTRE_SECTEUR');
-    expect(refus.body.message).toContain('https://glibrairie.adil-groupe.com');
+    expect(refus.body.message).toContain('https://gestionlibrairie.adil-gestionventephone.com');
     // Aucun appareil enregistré pour ce refus.
     expect(await prisma.appareil.count({ where: { commerceId } })).toBe(0);
 
     expect((await connexionSurSite('LIBRAIRIE')).status).toBe(200);
-    // Ancienne adresse (sans métier annoncé) : acceptée.
+    // Adresse sans métier annoncé : acceptée.
     const session = await connecter(app, identifiant, motDePasse);
     const profil = await http().get('/api/auth/moi').auth(session.jetonAcces, bearer).expect(200);
     expect(profil.body.commerce.secteur).toBe('LIBRAIRIE');

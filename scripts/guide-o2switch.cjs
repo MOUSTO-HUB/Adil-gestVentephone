@@ -2052,11 +2052,14 @@ ajouter(
   ),
   ...actions([
     'Créez la base et l’utilisateur MariaDB (étapes 11 et 12) et rangez `MOT_DE_PASSE_BD` dans le gestionnaire.',
-    'Dernière sauvegarde de l’ancienne base : `~/gestvente/scripts/sauvegarde.sh` (script PostgreSQL encore en place).',
     'Dans `~/gestvente/source/api/.env`, remplacez **toute** la ligne `DATABASE_URL` par l’adresse MariaDB (étape 22) : `mysql://IDENTIFIANT_gestvente:MOT_DE_PASSE_BD@127.0.0.1:3306/IDENTIFIANT_gestvente`.',
-    'Recréez `sauvegarde.env` et `sauvegarde.sh` avec les commandes de l’étape 30 (version MariaDB).',
-    'Lancez la mise à jour : `~/gestvente/scripts/mettre-a-jour.sh`. Elle construit l’API et crée les tables MariaDB.',
+    'Récupérez le code, puis lancez la préparation (elle contrôle la base, règle les adresses, passe la sauvegarde à MariaDB en gardant la clé, et signale ce qui manque) et la mise à jour (elle crée les tables) :',
   ]),
+  ...ssh(`
+cd ~/gestvente/source && git pull --ff-only
+bash deploy/o2switch/preparer-mariadb.sh mondomaine.com
+~/gestvente/scripts/mettre-a-jour.sh
+`),
   resultat('`API en service` puis `Mise à jour terminée`.'),
   P('Recréez ensuite le compte du concepteur (mot de passe affiché une fois) :'),
   ...ssh(`

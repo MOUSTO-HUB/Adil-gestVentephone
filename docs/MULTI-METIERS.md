@@ -1,46 +1,53 @@
-# Plusieurs métiers sur adil-groupe.com
+# Plusieurs métiers sur adil-gestionventephone.com
 
 Une seule plateforme sert tous les métiers : **un seul code, une seule API, une seule base,
 une seule mise à jour** (`mettre-a-jour.sh`). Chaque commerce a un **métier** (secteur
 d'activité) choisi par le concepteur. Ce métier fixe :
 
-- le **site** du commerce : `gphone.adil-groupe.com`, `glibrairie.adil-groupe.com`… ;
+- le **site** du commerce : `app.adil-gestionventephone.com`, `gestionlibrairie.adil-gestionventephone.com`… ;
 - le **nom** affiché (« Gestion vente Phone », « Gestion vente Librairie ») et l'icône installée ;
 - les **modules** : IMEI, troc, prix de reprise et garantie en téléphonie seulement ;
 - le **catalogue de départ** (sans prix ni stock).
 
-| Métier                                   | Adresse                                 | Modules propres                         |
-| ---------------------------------------- | --------------------------------------- | --------------------------------------- |
-| Téléphonie                               | `https://gphone.adil-groupe.com`        | IMEI, troc, garantie                    |
-| Librairie et articles religieux          | `https://glibrairie.adil-groupe.com`    | vente en quantité seule                 |
-| Alimentation (gros, demi-gros) — à venir | `https://galimentation.adil-groupe.com` | vente en quantité, unités (sac, carton) |
-| API (commune)                            | `https://api.adil-groupe.com`           | —                                       |
+| Métier                                   | Adresse                                                  | Modules propres                         |
+| ---------------------------------------- | -------------------------------------------------------- | --------------------------------------- |
+| Téléphonie                               | `https://app.adil-gestionventephone.com`                 | IMEI, troc, garantie                    |
+| Librairie et articles religieux          | `https://gestionlibrairie.adil-gestionventephone.com`    | vente en quantité seule                 |
+| Alimentation (gros, demi-gros) — à venir | `https://gestionalimentation.adil-gestionventephone.com` | vente en quantité, unités (sac, carton) |
+| Matériaux de construction — à venir      | `https://gestionmateriaux.adil-gestionventephone.com`    | à définir                               |
+| API (commune)                            | `https://api.adil-gestionventephone.com`                 | —                                       |
 
 Un compte qui se connecte sur le site d'un autre métier est refusé, avec l'adresse de son
-site. Les anciennes adresses (ex. `app.mondomaine.com`) restent en téléphonie.
+site. Le domaine seul (`adil-gestionventephone.com`) renvoie vers `app.` (téléphonie).
+
+**Des sous-domaines, pas d'autres domaines.** `gestionlibrairie.adil-gestionventephone.com` est
+gratuit et illimité sur l'hébergement ; `adil-gestionlibrairie.com` serait un **autre domaine**,
+à acheter chaque année. Seuls les métiers présents dans `secteurs.ts` fonctionnent : le
+sous-domaine d'un métier à venir ouvrirait l'application de téléphonie.
 
 ## Mise en place sur o2switch (une seule fois)
 
-1. **cPanel › Domaines** : ajouter `adil-groupe.com` s'il n'y est pas encore.
-2. **Sous-domaine de l'API** : `api.adil-groupe.com`, puis **Setup Node.js App** › l'application
-   de l'API › _Application URL_ : `api.adil-groupe.com`.
-3. **Sous-domaine du premier site** : `gphone.adil-groupe.com`, dossier `~/gphone.adil-groupe.com`.
-4. **Autres métiers** : `glibrairie.adil-groupe.com` (puis `galimentation.adil-groupe.com`) avec **le même dossier**
-   (`~/gphone.adil-groupe.com`) : un seul site sert tous les métiers, il reconnaît son adresse.
-5. **SSL/TLS Status** : lancer _Run AutoSSL_ pour couvrir les nouveaux sous-domaines.
-6. `~/gestvente/source/api/.env` :
+Pas à pas détaillé : `docs/Guide-mise-a-jour-serveur.docx` (`scripts/guide-mise-a-jour.cjs`).
+
+1. **cPanel › Domaines** : `gestionlibrairie.adil-gestionventephone.com` avec **le même dossier** que
+   `app` (`app.adil-gestionventephone.com`) : un seul site sert tous les métiers, il
+   reconnaît son adresse. Puis _Run AutoSSL_ et _Forcer la redirection HTTPS_.
+2. **Setup Node.js App** : _Application URL_ `api.adil-gestionventephone.com`, chemin vide.
+3. `~/gestvente/source/api/.env` : `DATABASE_URL=mysql://…` (base MariaDB).
+4. En SSH :
 
    ```
-   URL_PUBLIQUE=https://api.adil-groupe.com
-   APP_ORIGIN=https://gphone.adil-groupe.com,https://*.adil-groupe.com
+   cd ~/gestvente/source && git pull --ff-only
+   bash deploy/o2switch/preparer-mariadb.sh
+   ~/gestvente/scripts/mettre-a-jour.sh
    ```
 
-   La première adresse donne le dossier où le site est copié ; `https://*.adil-groupe.com`
-   accepte tous les sous-domaines des métiers (actuels et futurs).
+   `preparer-mariadb.sh` contrôle la base, règle `URL_PUBLIQUE` et `APP_ORIGIN`, passe la
+   sauvegarde à MariaDB et signale ce qui manque dans cPanel. La première adresse
+   d'`APP_ORIGIN` donne le dossier où le site est copié ; `https://*.adil-gestionventephone.com`
+   accepte les sous-domaines de tous les métiers (actuels et futurs).
 
-7. **GitHub** › Settings › Secrets and variables › Actions › Variables :
-   `SITE_API_URL=https://api.adil-groupe.com/api`, puis relancer le workflow « Site en ligne ».
-8. `~/gestvente/scripts/mettre-a-jour.sh`.
+La variable GitHub `SITE_API_URL` vaut `https://api.adil-gestionventephone.com/api`.
 
 **Changement d'adresse pour des commerces déjà en service** : avant de passer à la nouvelle
 adresse, chaque appareil doit **synchroniser** (rien en attente). Sur la nouvelle adresse,
