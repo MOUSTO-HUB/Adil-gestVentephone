@@ -452,14 +452,15 @@ export function Message({
   type = 'erreur',
 }: {
   texte: string | null;
-  type?: 'erreur' | 'info' | 'succes';
+  /** alerte : rappel orange, une étape à faire (pas une erreur). */
+  type?: 'erreur' | 'info' | 'succes' | 'alerte';
 }) {
   const c = useCouleurs();
   const cadre = useRef<View>(null);
   // Erreur ou confirmation affichée en bas, après le bouton : la page défile jusqu'à elle
   // (site ; sur téléphone, le bouton est juste au-dessus).
   useEffect(() => {
-    if (!texte || type === 'info' || Platform.OS !== 'web') return;
+    if (!texte || type === 'info' || type === 'alerte' || Platform.OS !== 'web') return;
     const noeud = cadre.current as unknown as {
       scrollIntoView?: (options: { block: string; behavior: string }) => void;
     } | null;
@@ -473,7 +474,9 @@ export function Message({
       ? [c.fondDanger, c.danger, 'alert-circle']
       : type === 'succes'
         ? [c.fondSucces, c.succes, 'checkmark-circle']
-        : [c.fondPrimaire, c.primaire, 'information-circle'];
+        : type === 'alerte'
+          ? [c.fondAlerte, c.alerte, 'warning']
+          : [c.fondPrimaire, c.primaire, 'information-circle'];
   return (
     <View
       ref={cadre}

@@ -40,4 +40,6 @@ export const CLES = {
   cleBase: 'gestvente.cle-base',
   /** Session dont l'appareil est déjà certifié (identifiant de session). */
   appareilCertifie: 'gestvente.appareil-certifie',
+  /** « Ignorer » les articles sans prix à l'accueil, jusqu'à la prochaine connexion. */
+  rappelPrixIgnore: 'gestvente.rappel-prix-ignore',
 } as const;

@@ -7,9 +7,11 @@
 Le **catalogue de base** (téléphones et accessoires courants) est installé **sans prix ni
 stock** : chaque commerçant fixe ses propres prix, dans sa monnaie.
 
-1. L'**accueil** affiche « N article(s) sans prix » : touchez **Saisir les prix et les
+1. L'**accueil** affiche « N article(s) sans prix » (bandeau orange) : touchez **Saisir les prix et les
    quantités**. L'écran **Stock** s'ouvre sur ces seuls articles (case **Seulement les
    produits sans prix**), marqués **Prix à définir**.
+   **Ignorer** cache le bandeau et son bouton ; ils reviennent à la prochaine connexion
+   (identifiant et mot de passe), tant qu'il reste des articles sans prix.
 2. Pour chacun : touchez-le → **Modifier la fiche** → prix d'**achat**, de **détail** et de
    **gros** → **Enregistrer**.
 3. La **quantité** : sur la fiche, **Ajouter du stock** (bon d'achat avec la quantité et le

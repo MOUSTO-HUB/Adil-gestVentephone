@@ -116,7 +116,14 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
     setProfil(null);
     setBoutique(null);
     setEtatPin(ETAT_PIN_INITIAL);
-    await effacer(CLES.jetons, CLES.profil, CLES.pin, CLES.etatPin, CLES.boutique);
+    await effacer(
+      CLES.jetons,
+      CLES.profil,
+      CLES.pin,
+      CLES.etatPin,
+      CLES.boutique,
+      CLES.rappelPrixIgnore,
+    );
     setStatut('deconnecte');
   }, []);
 

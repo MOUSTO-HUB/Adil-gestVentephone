@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Bouton, Ecran, GrandeTuile, Grille, Indicateur, Message, Section } from '@/components/ui';
 import { AlertesSync } from '@/components/indicateur-sync';
+import { RappelPrix } from '@/components/rappel-prix';
 import { caisseOuverte } from '@/lib/caisse-session';
 import { nombreSansPrix } from '@/lib/catalogue';
 import { useCompteurs } from '@/lib/compteurs';
@@ -128,20 +129,7 @@ export default function Accueil() {
         ) : null}
       </Grille>
 
-      {jour?.sansPrix ? (
-        <>
-          {/* Une étape à faire, pas une erreur. */}
-          <Message
-            type="info"
-            texte={`${jour.sansPrix} article(s) sans prix : saisissez vos prix de vente (et vos quantités en stock) avant de les vendre.`}
-          />
-          <Bouton
-            titre="Saisir les prix et les quantités"
-            icone="pricetags-outline"
-            onPress={aller({ pathname: '/stock', params: { sansPrix: '1' } })}
-          />
-        </>
-      ) : null}
+      <RappelPrix nombre={jour?.sansPrix ?? 0} />
       {n.sousSeuil?.length ? (
         <Message
           type="info"
