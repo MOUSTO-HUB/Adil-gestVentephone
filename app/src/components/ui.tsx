@@ -399,7 +399,7 @@ export function ListeDeroulante({
   );
 }
 
-type Variante = 'principal' | 'secondaire' | 'danger' | 'accent';
+type Variante = 'principal' | 'secondaire' | 'danger' | 'bleu' | 'accent';
 
 export function Bouton({
   titre,
@@ -424,7 +424,9 @@ export function Bouton({
         ? [c.accent, '#1E2235', c.accent]
         : variante === 'danger'
           ? [c.boutonDanger, '#FFFFFF', c.boutonDanger]
-          : [c.carte, c.primaire, c.primaire];
+          : variante === 'bleu'
+            ? [c.boutonBleu, '#FFFFFF', c.boutonBleu]
+            : [c.carte, c.primaire, c.primaire];
   const inactif = desactive || chargement;
   return (
     <Pressable

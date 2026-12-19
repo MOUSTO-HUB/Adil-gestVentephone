@@ -49,6 +49,7 @@ export default function Stock() {
       <Bouton
         titre="Choisir dans le catalogue"
         icone="library"
+        variante="bleu"
         onPress={() => router.push('/catalogue')}
       />
       <Texte discret>
@@ -58,7 +59,7 @@ export default function Stock() {
       <Bouton
         titre="Ajouter une quantité et son prix"
         icone="add-circle"
-        variante="secondaire"
+        variante="bleu"
         onPress={() => router.push('/achat/edition')}
       />
       <View style={styles.actions}>

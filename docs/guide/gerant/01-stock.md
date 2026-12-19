@@ -31,14 +31,14 @@ Touchez un produit : quantité en stock, téléphones présents avec leur IMEI, 
 
 ## Choisir des articles dans le catalogue
 
-Stock → **Choisir dans le catalogue** : pour entrer ce que la boutique a **déjà**. Touchez les
+Stock → **Choisir dans le catalogue** (bouton bleu) : pour entrer ce que la boutique a **déjà**. Touchez les
 articles, saisissez quantités et prix (le nom aussi se modifie), puis **Voir ma sélection** →
 **Ajouter à mon stock**. Pas à pas : [Fixer les prix](../proprietaire/03-prix.md). Un
 inventaire tenu sur Excel s'importe avec **Importer (Excel)**.
 
 ## Ajouter du stock (quantité et prix d'achat)
 
-En haut de l'écran **Stock**, bouton **Ajouter une quantité et son prix** (ou, sur la fiche
+En haut de l'écran **Stock**, bouton bleu **Ajouter une quantité et son prix** (ou, sur la fiche
 d'un produit, **Ajouter du stock**). Le bon se remplit comme un tableau : une ligne par
 article (quantité, prix d'achat, total). Le **numéro du bon est donné automatiquement** :
 **BC**, les deux premières lettres de votre nom, puis l'année et un numéro d'ordre (Abdoul

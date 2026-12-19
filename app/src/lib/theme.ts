@@ -12,6 +12,7 @@ const MARQUE = {
     primaire: '#0F766E',
     /** Fond des boutons principaux (texte blanc lisible dans les deux modes). */
     bouton: '#0F766E',
+    boutonBleu: '#2563EB',
     primaireFonce: '#115E59',
     fondPrimaire: '#E0F2F1',
     accent: '#F59E0B',
@@ -39,6 +40,7 @@ const MARQUE = {
   sombre: {
     primaire: '#2DD4BF',
     bouton: '#0F766E',
+    boutonBleu: '#2563EB',
     primaireFonce: '#14B8A6',
     fondPrimaire: '#0F3B38',
     accent: '#FBBF24',
