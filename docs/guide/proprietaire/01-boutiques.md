@@ -29,8 +29,7 @@ Le propriétaire et un employé rattaché à plusieurs boutiques changent de bou
 avec **Travailler dans cette boutique** (ou Menu → **Changer boutique**). Chaque appareil ne reçoit que
 les données des boutiques de son utilisateur.
 
-## Le catalogue de base
+## Vos premiers articles
 
-À l'ouverture du compte, le catalogue contient déjà les téléphones et accessoires courants
-en Guinée (iPhone, Samsung, Tecno, Itel, Infinix…) avec des prix indicatifs. Il suffit de
-saisir les quantités (bons d'achat ou inventaire) et d'ajuster les prix.
+À l'ouverture du compte, le stock est vide. Choisissez vos articles dans le catalogue de votre
+métier, avec vos quantités et vos prix : voir [Fixer les prix](03-prix.md).

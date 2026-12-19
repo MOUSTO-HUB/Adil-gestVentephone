@@ -132,6 +132,7 @@ export function Ecran({
   enHaut = false,
   retour = true,
   large = false,
+  pied,
   children,
 }: {
   titre: string;
@@ -141,6 +142,8 @@ export function Ecran({
   retour?: boolean;
   /** Colonne plus large sur ordinateur (accueil, tableaux de bord). */
   large?: boolean;
+  /** Action toujours visible sous le contenu qui défile (ex. « Voir ma sélection »). */
+  pied?: ReactNode;
   children: ReactNode;
 }) {
   const c = useCouleurs();
@@ -227,6 +230,11 @@ export function Ecran({
             </View>
           )}
         </ScrollView>
+        {pied ? (
+          <View style={[styles.pied, { backgroundColor: c.fond, borderTopColor: c.bordure }]}>
+            <View style={[styles.colonne, large && styles.colonneLarge]}>{pied}</View>
+          </View>
+        ) : null}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -758,6 +766,8 @@ const styles = StyleSheet.create({
   colonne: { width: '100%', maxWidth: 720, alignSelf: 'center' },
   colonneLarge: { maxWidth: LARGEUR_LARGE },
   colonneEtroite: { maxWidth: 460 },
+  // Place du gros bouton « Vendre », qui dépasse de la barre du bas.
+  pied: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 26, borderTopWidth: 1 },
   contenu: { gap: 14, paddingHorizontal: 16, paddingTop: 18 },
   enTete: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
   ligneEnTete: { flexDirection: 'row', alignItems: 'center', gap: 6 },

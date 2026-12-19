@@ -29,6 +29,13 @@ Touchez un produit : quantité en stock, téléphones présents avec leur IMEI, 
 - **Sortir du stock** un téléphone (perte, casse, vol) avec un motif.
 - Un téléphone **à réparer** (repris en troc) se remet en vente depuis l'écran **Trocs**.
 
+## Choisir des articles dans le catalogue
+
+Stock → **Choisir dans le catalogue** : pour entrer ce que la boutique a **déjà**. Touchez les
+articles, saisissez quantités et prix (le nom aussi se modifie), puis **Voir ma sélection** →
+**Ajouter à mon stock**. Pas à pas : [Fixer les prix](../proprietaire/03-prix.md). Un
+inventaire tenu sur Excel s'importe avec **Importer (Excel)**.
+
 ## Ajouter du stock (quantité et prix d'achat)
 
 En haut de l'écran **Stock**, bouton **Ajouter une quantité et son prix** (ou, sur la fiche

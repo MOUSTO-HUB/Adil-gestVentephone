@@ -1,9 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import {
+  COLONNES_IMPORT,
+  type ColonneImport,
+  colonnesImport,
+  exempleImport,
+  infosSecteur,
+  INTITULES_IMPORT,
   nomPropose,
   normaliserRecherche,
   type ProduitSaisi,
+  type Secteur,
   schemaProduit,
 } from '@gestvente/commun';
 import ExcelJS from 'exceljs';
@@ -11,6 +18,7 @@ import { ACTIONS_AUDIT, AuditService } from '../audit/audit.service.js';
 import type { UtilisateurConnecte } from '../auth/auth.types.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { JournalService } from '../sync/journal.service.js';
+import { ajusterStock } from '../sync/stock.ecritures.js';
 import {
   type ContexteCatalogue,
   enregistrerCategorie,
@@ -21,24 +29,7 @@ import {
 
 export const LIGNES_IMPORT_MAX = 5000;
 
-/** Colonnes du fichier, dans l'ordre du modèle. */
-export const COLONNES_IMPORT = [
-  'Type',
-  'Catégorie',
-  'Marque',
-  'Modèle',
-  'Nom',
-  'Capacité',
-  'Couleur',
-  'État',
-  'Code-barres',
-  'Garantie (mois)',
-  'Prix d’achat',
-  'Prix de détail',
-  'Prix de gros',
-  'Seuil de gros',
-] as const;
-type Colonne = (typeof COLONNES_IMPORT)[number];
+type Colonne = ColonneImport;
 
 export interface ErreurLigne {
   ligne: number;
@@ -51,6 +42,13 @@ export interface RapportImport {
   crees: number;
   modifies: number;
   erreurs: ErreurLigne[];
+}
+
+/** Où et comment importer : métier du commerce, boutique des quantités. */
+interface Cadre {
+  secteur: Secteur;
+  boutiqueId: string | null;
+  importId: string;
 }
 
 /** Annule la transaction d'une simulation, une fois le rapport établi. */
@@ -96,7 +94,8 @@ function entier(texte: string, nom: string, erreurs: string[], obligatoire = tru
  * Import du catalogue depuis un fichier Excel. Une ligne par produit ; catégories,
  * marques et modèles sont créés au besoin. Un produit existant est retrouvé par
  * son code-barres, sinon par son nom : il est mis à jour. Les lignes en erreur
- * sont listées et ignorées. En simulation, rien n'est enregistré.
+ * sont listées et ignorées. En simulation, rien n'est enregistré. La colonne « Quantité »
+ * (facultative) est le stock compté dans la boutique : réimporter ne le double pas.
  */
 @Injectable()
 export class ImportService {
@@ -110,8 +109,17 @@ export class ImportService {
     utilisateur: UtilisateurConnecte,
     fichier: Buffer,
     simulation: boolean,
+    boutiqueId: string | null = null,
   ): Promise<RapportImport> {
-    const lignes = await this.lire(fichier);
+    if (boutiqueId && !utilisateur.boutiqueIds.includes(boutiqueId)) {
+      throw new ForbiddenException('Vous n’êtes pas rattaché à cette boutique.');
+    }
+    const cadre: Cadre = {
+      secteur: await this.secteur(utilisateur.commerceId),
+      boutiqueId,
+      importId: randomUUID(),
+    };
+    const lignes = await this.lire(fichier, cadre.secteur);
     try {
       return await this.prisma.$transaction(
         async (tx) => {
@@ -119,6 +127,7 @@ export class ImportService {
           const rapport = await this.traiter(
             { tx, utilisateur, journal: this.journal, audit: this.audit },
             lignes,
+            cadre,
           );
           rapport.simulation = simulation;
           if (simulation) throw new FinSimulation(rapport);
@@ -146,9 +155,18 @@ export class ImportService {
     }
   }
 
+  private async secteur(commerceId: string): Promise<Secteur> {
+    const commerce = await this.prisma.commerce.findUniqueOrThrow({
+      where: { id: commerceId },
+      select: { secteur: true },
+    });
+    return commerce.secteur;
+  }
+
   /** Lignes du premier onglet, repérées par l'intitulé des colonnes (ligne 1). */
   private async lire(
     fichier: Buffer,
+    secteur: Secteur,
   ): Promise<{ numero: number; valeurs: Record<Colonne, string> }[]> {
     const classeur = new ExcelJS.Workbook();
     try {
@@ -162,16 +180,14 @@ export class ImportService {
     const positions = new Map<Colonne, number>();
     feuille.getRow(1).eachCell((cellule, numero) => {
       const intitule = cle(texteCellule(cellule.value));
-      const colonne = COLONNES_IMPORT.find((c) => cle(c) === intitule);
-      if (colonne) positions.set(colonne, numero);
+      const colonne = COLONNES_IMPORT.find((c) =>
+        [c, ...(INTITULES_IMPORT[c] ?? [])].some((i) => cle(i) === intitule),
+      );
+      if (colonne && !positions.has(colonne)) positions.set(colonne, numero);
     });
-    const manquantes = [
-      'Type',
-      'Catégorie',
-      'Prix d’achat',
-      'Prix de détail',
-      'Prix de gros',
-    ].filter((c) => !positions.has(c as Colonne));
+    const manquantes = colonnesImport(secteur)
+      .filter((c) => c.obligatoire && !positions.has(c.colonne))
+      .map((c) => c.intitule);
     if (manquantes.length) {
       throw new BadRequestException(`Colonnes manquantes : ${manquantes.join(', ')}.`);
     }
@@ -196,6 +212,7 @@ export class ImportService {
   private async traiter(
     ctx: ContexteCatalogue,
     lignes: { numero: number; valeurs: Record<Colonne, string> }[],
+    cadre: Cadre,
   ): Promise<RapportImport> {
     const rapport: RapportImport = {
       simulation: false,
@@ -205,7 +222,7 @@ export class ImportService {
       erreurs: [],
     };
     for (const { numero, valeurs } of lignes) {
-      const messages = await this.ligne(ctx, valeurs);
+      const messages = await this.ligne(ctx, valeurs, cadre);
       if (messages === 'cree') rapport.crees++;
       else if (messages === 'modifie') rapport.modifies++;
       else rapport.erreurs.push({ ligne: numero, messages });
@@ -216,17 +233,21 @@ export class ImportService {
   private async ligne(
     ctx: ContexteCatalogue,
     v: Record<Colonne, string>,
+    cadre: Cadre,
   ): Promise<'cree' | 'modifie' | string[]> {
     const { tx, utilisateur } = ctx;
     const commerceId = utilisateur.commerceId;
     const erreurs: string[] = [];
 
     const typeSaisi = cle(v.Type);
-    const type = typeSaisi.startsWith('tel')
-      ? 'TELEPHONE'
-      : typeSaisi.startsWith('acc')
-        ? 'ACCESSOIRE'
-        : null;
+    // Hors téléphonie, tout se vend en quantité : la colonne « Type » n'existe pas.
+    const type = !infosSecteur(cadre.secteur).telephonie
+      ? 'ACCESSOIRE'
+      : typeSaisi.startsWith('tel')
+        ? 'TELEPHONE'
+        : typeSaisi.startsWith('acc')
+          ? 'ACCESSOIRE'
+          : null;
     if (!type) erreurs.push('Type : « Téléphone » ou « Accessoire ».');
     if (!v.Catégorie) erreurs.push('Catégorie manquante.');
     const etatSaisi = cle(v.État);
@@ -248,6 +269,11 @@ export class ImportService {
     const prixGros = entier(v['Prix de gros'], 'Prix de gros', erreurs);
     const garantie = entier(v['Garantie (mois)'], 'Garantie', erreurs, false) ?? 0;
     const seuilGros = entier(v['Seuil de gros'], 'Seuil de gros', erreurs, false);
+    const quantite = entier(v.Quantité, 'Quantité', erreurs, false);
+    if (quantite !== null && quantite < 0) erreurs.push('Quantité négative.');
+    if (quantite !== null && !cadre.boutiqueId) {
+      erreurs.push('Quantité : ouvrez l’import depuis une boutique.');
+    }
     const nom =
       v.Nom ||
       nomPropose({ marque: v.Marque, modele: v.Modèle, capacite: v.Capacité, couleur: v.Couleur });
@@ -328,6 +354,16 @@ export class ImportService {
     if (!saisie.success) return saisie.error.issues.map((i) => i.message);
     const resultat = await enregistrerProduit(ctx, saisie.data);
     if (!resultat.ok) return [resultat.motif];
+    if (quantite !== null && cadre.boutiqueId) {
+      const stock = await ajusterStock(ctx, {
+        produit: { id: saisie.data.id, type },
+        boutiqueId: cadre.boutiqueId,
+        delta: (actuelle) => quantite - actuelle,
+        motif: 'Import Excel',
+        reference: { type: 'IMPORT_CATALOGUE', id: cadre.importId },
+      });
+      if (!stock.ok) return [`Fiche enregistrée, quantité refusée. ${stock.motif}`];
+    }
     return resultat.cree ? 'cree' : 'modifie';
   }
 
@@ -347,45 +383,19 @@ export class ImportService {
     return id;
   }
 
-  /** Classeur modèle : intitulés et deux lignes d'exemple. */
-  async modele(): Promise<Buffer> {
+  /** Classeur modèle du métier : intitulés et lignes d'exemple (les mêmes qu'à l'écran). */
+  async modele(utilisateur: UtilisateurConnecte): Promise<Buffer> {
+    const { intitules, lignes } = exempleImport(await this.secteur(utilisateur.commerceId));
     const classeur = new ExcelJS.Workbook();
     const feuille = classeur.addWorksheet('Catalogue');
-    feuille.addRow([...COLONNES_IMPORT]);
-    feuille.addRow([
-      'Téléphone',
-      'Téléphones',
-      'Samsung',
-      'Galaxy A15',
-      '',
-      '128 Go',
-      'Noir',
-      'Neuf',
-      '',
-      12,
-      1600000,
-      1900000,
-      1780000,
-      5,
-    ]);
-    feuille.addRow([
-      'Accessoire',
-      'Coques',
-      '',
-      '',
-      'Coque anti-casse Galaxy A15',
-      '',
-      '',
-      'Neuf',
-      '6200001234567',
-      0,
-      15000,
-      35000,
-      27000,
-      10,
-    ]);
+    feuille.addRow(intitules);
+    for (const ligne of lignes) feuille.addRow(ligne);
     feuille.getRow(1).font = { bold: true };
-    feuille.columns.forEach((c) => (c.width = 18));
+    feuille.columns.forEach((c, i) => {
+      const textes = [intitules[i], ...lignes.map((l) => String(l[i]))];
+      c.width = Math.max(...textes.map((t) => t.length)) + 3;
+      if (lignes.some((l) => typeof l[i] === 'number')) c.numFmt = '#,##0';
+    });
     return Buffer.from(await classeur.xlsx.writeBuffer());
   }
 }

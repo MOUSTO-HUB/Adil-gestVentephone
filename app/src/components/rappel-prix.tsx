@@ -5,7 +5,7 @@ import { Bouton, Message } from '@/components/ui';
 import { CLES, ecrire, lire } from '@/lib/stockage';
 
 /**
- * Accueil : articles du catalogue de départ encore sans prix. « Ignorer » cache le rappel
+ * Accueil : articles encore sans prix. « Ignorer » cache le rappel
  * et son bouton jusqu'à la prochaine connexion (la déconnexion oublie ce choix ; le code PIN
  * et le rechargement de la page ne le font pas revenir).
  */

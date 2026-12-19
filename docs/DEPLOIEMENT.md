@@ -91,9 +91,9 @@ affiche **une seule fois** son mot de passe. Ouvrez ensuite l'espace
 concepteur à l'adresse `/plateforme` du site (aucun lien sur l'écran de connexion des
 commerçants) : chaque commerçant abonné s'y crée avec
 sa première boutique et son propriétaire (mot de passe provisoire affiché une seule
-fois ; le code PIN est choisi à la première connexion). Le catalogue de base
-(téléphones et accessoires courants, sans photo) est installé d'office ; le
-commerçant n'a plus qu'à saisir ses quantités et ajuster ses prix.
+fois ; le code PIN est choisi à la première connexion). Aucun article n'est
+installé : le commerçant choisit les siens dans le catalogue de son métier (Stock ›
+**Choisir dans le catalogue**), avec ses quantités et ses prix.
 
 Depuis cet espace : ajouter des boutiques, les verrouiller ou les supprimer
 (restaurables), suspendre ou retirer un commerce, noter la fin de l'abonnement,

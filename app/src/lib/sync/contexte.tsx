@@ -16,7 +16,11 @@ import { messageClair } from '../erreurs';
 import type { BaseSql } from '../base/sql';
 import { useSession } from '../session';
 import { type EtatSync, MoteurSync } from './moteur';
-import { enregistrerOperation, type NouvelleOperation } from './operations-locales';
+import {
+  enregistrerOperations,
+  type NouvelleOperation,
+  type OperationQuelconque,
+} from './operations-locales';
 
 /** Synchronisation automatique toutes les 30 secondes quand l'application est utilisée. */
 const INTERVALLE_MS = 30_000;
@@ -40,6 +44,8 @@ interface ValeurSync {
   version: number;
   synchroniser: () => void;
   enregistrer: <T extends TypeOperation>(operation: NouvelleOperation<T>) => Promise<void>;
+  /** Plusieurs opérations d'un seul bloc : toutes enregistrées, ou aucune. */
+  enregistrerTout: (operations: OperationQuelconque[]) => Promise<void>;
   effacerRefusees: () => Promise<void>;
 }
 
@@ -119,6 +125,25 @@ export function FournisseurSync({ children }: { children: ReactNode }) {
     };
   }, [moteur, statut, synchroniser]);
 
+  const enregistrerTout = useCallback(
+    async (operations: OperationQuelconque[]) => {
+      if (!ouverte || !moteur) throw new Error('Base locale pas encore prête.');
+      await enregistrerOperations(
+        ouverte.base,
+        operations.map((o) => ({
+          ...o,
+          utilisateurId: profil?.id,
+          utilisateurNom: profil?.nom,
+        })) as NouvelleOperation<TypeOperation>[],
+        () => Crypto.randomUUID(),
+      );
+      setVersion((v) => v + 1);
+      await moteur.actualiserCompteurs();
+      synchroniser();
+    },
+    [ouverte, moteur, synchroniser, profil?.id, profil?.nom],
+  );
+
   const valeur = useMemo<ValeurSync>(
     () => ({
       base: ouverte?.base ?? null,
@@ -126,22 +151,13 @@ export function FournisseurSync({ children }: { children: ReactNode }) {
       conflits,
       version,
       synchroniser,
-      async enregistrer(operation) {
-        if (!ouverte || !moteur) throw new Error('Base locale pas encore prête.');
-        await enregistrerOperation(
-          ouverte.base,
-          { ...operation, utilisateurId: profil?.id, utilisateurNom: profil?.nom },
-          () => Crypto.randomUUID(),
-        );
-        setVersion((v) => v + 1);
-        await moteur.actualiserCompteurs();
-        synchroniser();
-      },
+      enregistrer: (operation) => enregistrerTout([operation as OperationQuelconque]),
+      enregistrerTout,
       async effacerRefusees() {
         await moteur?.effacerRefusees();
       },
     }),
-    [ouverte, moteur, etat, conflits, version, synchroniser, profil?.id, profil?.nom],
+    [ouverte, moteur, etat, conflits, version, synchroniser, enregistrerTout],
   );
 
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;

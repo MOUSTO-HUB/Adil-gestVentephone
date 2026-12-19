@@ -54,6 +54,7 @@ export default function Accueil() {
         telephones: telephones?.nombre ?? 0,
         caisse: profil ? await caisseOuverte(base, boutiqueId, profil.id) : null,
         sansPrix: gestion ? await nombreSansPrix(base, boutiqueId) : 0,
+        vide: gestion && !(await base.premier('SELECT id FROM produit WHERE archive = 0 LIMIT 1')),
       };
     },
     [boutiqueId, profil?.id, gestion, telephonie],
@@ -129,6 +130,20 @@ export default function Accueil() {
         ) : null}
       </Grille>
 
+      {jour?.vide && etat.derniereSync ? (
+        <>
+          <Message
+            type="info"
+            texte="Votre stock est vide. Choisissez vos articles dans le catalogue, avec vos quantités et vos prix."
+          />
+          <Bouton
+            titre="Choisir mes articles"
+            icone="library"
+            variante="accent"
+            onPress={aller('/catalogue')}
+          />
+        </>
+      ) : null}
       <RappelPrix nombre={jour?.sansPrix ?? 0} />
       {n.sousSeuil?.length ? (
         <Message

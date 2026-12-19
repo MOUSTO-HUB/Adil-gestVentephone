@@ -22,7 +22,7 @@ export default function Stock() {
   const gestion = !!profil && peutGererSessions(profil.role);
   const [recherche, setRecherche] = useState('');
   const [archives, setArchives] = useState(false);
-  const params = useLocalSearchParams<{ sansPrix?: string }>();
+  const params = useLocalSearchParams<{ sansPrix?: string; ajoutes?: string }>();
   const [sansPrix, setSansPrix] = useState(params.sansPrix === '1');
   const [scanner, setScanner] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -44,47 +44,61 @@ export default function Stock() {
     }
   };
 
+  const carteAjout = gestion ? (
+    <Carte titre="Ajouter du stock" icone="add-circle">
+      <Bouton
+        titre="Choisir dans le catalogue"
+        icone="library"
+        onPress={() => router.push('/catalogue')}
+      />
+      <Texte discret>
+        Vous vendez déjà ? Choisissez vos articles dans le catalogue avec leurs quantités et leurs
+        prix. Pour une marchandise qui arrive, faites un bon d’achat.
+      </Texte>
+      <Bouton
+        titre="Ajouter une quantité et son prix"
+        icone="add-circle"
+        variante="secondaire"
+        onPress={() => router.push('/achat/edition')}
+      />
+      <View style={styles.actions}>
+        <View style={styles.action}>
+          <Bouton
+            titre="Nouveau produit"
+            icone="create"
+            variante="secondaire"
+            onPress={() => router.push('/produit/edition')}
+          />
+        </View>
+        <View style={styles.action}>
+          <Bouton
+            titre="Bons d’achat (voir, modifier)"
+            icone="receipt"
+            variante="secondaire"
+            onPress={() => router.push('/achats')}
+          />
+        </View>
+        <View style={styles.action}>
+          <Bouton
+            titre="Importer (Excel)"
+            icone="document-attach"
+            variante="secondaire"
+            onPress={() => router.push('/import')}
+          />
+        </View>
+      </View>
+    </Carte>
+  ) : null;
+
   return (
     <Ecran titre="Stock" sousTitre={boutique?.nom} enHaut>
-      {gestion ? (
-        <Carte titre="Ajouter du stock" icone="add-circle">
-          <Texte discret>
-            Marchandise reçue : choisissez le produit, la quantité et le prix d’achat (bon d’achat),
-            puis réceptionnez-la. Pour un article jamais vendu ici, créez d’abord sa fiche.
-          </Texte>
-          <Bouton
-            titre="Ajouter une quantité et son prix"
-            icone="add-circle"
-            onPress={() => router.push('/achat/edition')}
-          />
-          <View style={styles.actions}>
-            <View style={styles.action}>
-              <Bouton
-                titre="Nouveau produit"
-                icone="create"
-                variante="secondaire"
-                onPress={() => router.push('/produit/edition')}
-              />
-            </View>
-            <View style={styles.action}>
-              <Bouton
-                titre="Bons d’achat (voir, modifier)"
-                icone="receipt"
-                variante="secondaire"
-                onPress={() => router.push('/achats')}
-              />
-            </View>
-            <View style={styles.action}>
-              <Bouton
-                titre="Importer (Excel)"
-                icone="document-attach"
-                variante="secondaire"
-                onPress={() => router.push('/import')}
-              />
-            </View>
-          </View>
-        </Carte>
+      {params.ajoutes ? (
+        <Message
+          type="succes"
+          texte={`${params.ajoutes} article(s) ajouté(s) à votre stock : retrouvez-les ci-dessous.`}
+        />
       ) : null}
+      {params.ajoutes ? null : carteAjout}
       <Champ
         libelle="Rechercher (nom, code-barres ou IMEI)"
         value={recherche}
@@ -119,7 +133,11 @@ export default function Stock() {
         </Texte>
       </Pressable>
 
-      {produits?.length === 0 ? <Texte discret>Aucun produit trouvé.</Texte> : null}
+      {produits?.length === 0 ? (
+        <Texte discret>
+          {recherche.trim() || sansPrix ? 'Aucun produit trouvé.' : 'Votre stock est vide.'}
+        </Texte>
+      ) : null}
       {produits?.map((p) => {
         const alerte = p.seuilMinimum > 0 && p.quantite <= p.seuilMinimum;
         return (
@@ -156,6 +174,8 @@ export default function Stock() {
           </Pressable>
         );
       })}
+      {/* Après une sélection du catalogue : les articles d'abord. */}
+      {params.ajoutes ? carteAjout : null}
       <Scanner
         visible={scanner}
         surCode={(code) => void ouvrirCode(code)}

@@ -187,7 +187,8 @@ export function SaisieTroc({
           ))}
           {recherche.trim() && modeles?.length === 0 ? (
             <Texte discret>
-              Modèle absent du catalogue : ajoutez-le d’abord (Stock, nouveau produit).
+              Modèle absent de votre stock : ajoutez-le d’abord (Stock, Choisir dans le catalogue ;
+              quantité 0 si vous n’en avez pas).
             </Texte>
           ) : null}
         </>

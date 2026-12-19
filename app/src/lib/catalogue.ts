@@ -36,7 +36,7 @@ export async function rechercherProduits(
     enStockDabord?: boolean;
     /** Vente : les produits de cette catégorie en tête de liste (les autres suivent). */
     categoriePrioritaire?: string | null;
-    /** Seulement les produits sans prix de vente (catalogue de base pas encore complété). */
+    /** Seulement les produits sans prix de vente (à compléter). */
     sansPrix?: boolean;
   } = {},
 ): Promise<ProduitTrouve[]> {

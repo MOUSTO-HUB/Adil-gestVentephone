@@ -7,7 +7,8 @@ d'activité) choisi par le concepteur. Ce métier fixe :
 - le **site** du commerce : `app.adil-gestionventephone.com`, `gestionlibrairie.adil-gestionventephone.com`… ;
 - le **nom** affiché (« Gestion vente Phone », « Gestion vente Librairie ») et l'icône installée ;
 - les **modules** : IMEI, troc, prix de reprise et garantie en téléphonie seulement ;
-- le **catalogue de départ** (sans prix ni stock).
+- le **catalogue proposé**, que le commerçant parcourt pour choisir ses articles (aucun article
+  installé d'office).
 
 | Métier                                   | Adresse                                                  | Modules propres                         |
 | ---------------------------------------- | -------------------------------------------------------- | --------------------------------------- |
@@ -63,8 +64,9 @@ adresse et permet de changer de métier (les comptes se connectent alors sur l'a
 
 1. `packages/commun/src/secteurs.ts` : une entrée (libellé, nom, sous-domaine, modules).
 2. `api/prisma/schema.prisma` : la valeur dans `enum SecteurActivite`, puis `pnpm db:migrate`.
-3. Catalogue de départ : `api/src/catalogue/reference-<métier>.ts`, branché dans
-   `installer-reference.ts`.
+3. Catalogue proposé : `packages/commun/src/catalogue-<métier>.ts`, branché dans
+   `catalogue-base.ts` (catégories, champs de la fiche) et `catalogue-valeurs.ts` (tailles,
+   couleurs…) ; exemple d'import dans `import-exemples.ts`.
 4. `app/public/manifest-<sous-domaine>.json` (nom de l'application installée).
 5. Traductions anglaises des nouveaux textes, guide `docs/guide`.
 6. o2switch : créer le sous-domaine avec le dossier du site (rien d'autre à changer).

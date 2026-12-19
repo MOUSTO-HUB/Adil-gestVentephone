@@ -226,19 +226,19 @@ export default function FicheCommercant() {
   const installerCatalogue = async () => {
     if (
       !(await confirmer(
-        'Ajouter les articles de base manquants ? Les articles existants et leurs prix ne sont pas modifiés.',
-        'Installer',
+        'Ajouter les catégories, marques et modèles manquants ? Aucun article n’est ajouté ni modifié.',
+        'Compléter',
       ))
     )
       return;
-    await agir<{ produits: number; marques: number; modeles: number }>(
+    await agir<{ categories: number; marques: number; modeles: number }>(
       'catalogue',
       `/commerces/${id}/catalogue`,
       { methode: 'POST' },
       (r) =>
-        r.produits
-          ? `${r.produits} article(s), ${r.marques} marque(s) et ${r.modeles} modèle(s) ajoutés.`
-          : 'Le catalogue de base est déjà complet.',
+        r.categories + r.marques + r.modeles
+          ? `${r.categories} catégorie(s), ${r.marques} marque(s) et ${r.modeles} modèle(s) ajoutés.`
+          : 'Les listes du métier sont déjà complètes.',
     );
   };
 
@@ -514,7 +514,7 @@ export default function FicheCommercant() {
 
       <Carte titre="Métier du commerce" icone="storefront-outline">
         <Texte discret>
-          {`${INFOS_SECTEURS[secteur].libelle} : site ${adresseSecteur(secteur)}, modules et catalogue de départ du métier.`}
+          {`${INFOS_SECTEURS[secteur].libelle} : site ${adresseSecteur(secteur)}, modules et catalogue proposé du métier.`}
         </Texte>
         <ChoixSecteur
           libelle="Changer le métier"
@@ -536,16 +536,13 @@ export default function FicheCommercant() {
         />
       </Carte>
 
-      <Carte titre="Catalogue de base" icone="phone-portrait">
+      <Carte titre="Listes du métier" icone="list">
         <Texte discret>
-          {secteur === 'TELEPHONIE'
-            ? 'Téléphones et accessoires courants'
-            : 'Articles courants du métier'}{' '}
-          (sans photo ni prix : le commerçant saisit ses prix et quantités). Les articles déjà
-          présents ou modifiés par le commerçant ne sont pas touchés.
+          Catégories, marques et modèles proposés dans les fiches. Aucun article n’est installé : le
+          commerçant choisit les siens dans le catalogue de son métier.
         </Texte>
         <Bouton
-          titre="Installer les articles manquants"
+          titre="Compléter les listes"
           icone="download-outline"
           variante="secondaire"
           onPress={() => void installerCatalogue()}

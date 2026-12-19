@@ -1,12 +1,9 @@
-import {
-  type Changement,
-  controlerAjustementStock,
-  controlerSortieArticle,
-} from '@gestvente/commun';
+import { type Changement, controlerSortieArticle } from '@gestvente/commun';
 import { ACTIONS_AUDIT } from '../../audit/audit.service.js';
 import { Role } from '../../generated/prisma/enums.js';
 import type { Tx } from '../journal.service.js';
 import { versArticle, versStock } from '../serialisation.js';
+import { ajusterStock } from '../stock.ecritures.js';
 import type { Gestionnaire } from './gestionnaire.js';
 
 const GESTION = [Role.PROPRIETAIRE, Role.GERANT];
@@ -35,65 +32,19 @@ export const stockAjuster: Gestionnaire<'STOCK_AJUSTER'> = {
   async appliquer({ tx, utilisateur, operation, journal, audit }, contenu) {
     const produit = await tx.produit.findFirst({
       where: { id: contenu.produitId, commerceId: utilisateur.commerceId },
-      select: { type: true },
+      select: { id: true, type: true },
     });
     if (!produit) return { ok: false, statut: 'REJETEE', motif: 'Produit inconnu.' };
-    const avecImei =
-      produit.type === 'TELEPHONE'
-        ? await tx.article.count({
-            where: {
-              produitId: contenu.produitId,
-              boutiqueId: operation.boutiqueId,
-              statut: { in: ['EN_STOCK', 'A_REPARER'] },
-            },
-          })
-        : 0;
-    const existant = await stockDe(tx, contenu.produitId, operation.boutiqueId);
-    const controle = controlerAjustementStock(existant?.quantite ?? 0, contenu.delta, avecImei);
-    if (!controle.ok) return controle;
-
-    const stock = existant
-      ? await tx.stock.update({
-          where: { id: existant.id },
-          data: { quantite: { increment: contenu.delta } },
-        })
-      : await tx.stock.create({
-          data: {
-            produitId: contenu.produitId,
-            boutiqueId: operation.boutiqueId,
-            quantite: contenu.delta,
-          },
-        });
-    await tx.mouvementStock.create({
-      data: {
-        commerceId: utilisateur.commerceId,
-        boutiqueId: operation.boutiqueId,
-        produitId: contenu.produitId,
-        type: 'AJUSTEMENT',
-        quantite: contenu.delta,
-        motif: contenu.motif,
-        referenceType: 'OperationSync',
-        referenceId: operation.id,
-        utilisateurId: utilisateur.id,
-      },
-    });
-    await audit.journaliser(
+    return ajusterStock(
+      { tx, utilisateur, journal, audit },
       {
-        commerceId: utilisateur.commerceId,
+        produit,
         boutiqueId: operation.boutiqueId,
-        utilisateurId: utilisateur.id,
-        appareilId: utilisateur.appareilId,
-        action: ACTIONS_AUDIT.AJUSTEMENT_STOCK,
-        entite: 'Stock',
-        entiteId: stock.id,
-        details: { delta: contenu.delta, motif: contenu.motif, quantite: stock.quantite },
+        delta: () => contenu.delta,
+        motif: contenu.motif,
+        reference: { type: 'OperationSync', id: operation.id },
       },
-      tx,
     );
-    await journal.ecrire(tx, utilisateur.commerceId, [
-      { entite: 'stock', id: stock.id, boutiqueId: stock.boutiqueId, donnees: versStock(stock) },
-    ]);
-    return { ok: true };
   },
 
   corrections: (tx, operation, contenu) =>

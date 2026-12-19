@@ -23,7 +23,7 @@ import {
 } from '@gestvente/commun';
 import { hash, verify } from '@node-rs/argon2';
 import { ACTIONS_AUDIT, AuditService } from '../audit/audit.service.js';
-import { installerCatalogueReference } from '../catalogue/installer-reference.js';
+import { installerListesMetier } from '../catalogue/installer-listes.js';
 import type { MoyenPaiement, StatutCommerce } from '../generated/prisma/enums.js';
 import { Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -278,7 +278,7 @@ export class PlateformeService {
     };
   }
 
-  /** Nouveau commerçant : commerce, première boutique, propriétaire, catalogue de base. */
+  /** Nouveau commerçant : commerce, première boutique, propriétaire, listes du métier (aucun article). */
   async creerCommerce(concepteur: ConcepteurConnecte, d: NouveauCommerce) {
     const identifiant = d.identifiant.trim().toLowerCase();
     if (await this.prisma.utilisateur.findUnique({ where: { identifiant } })) {
@@ -319,16 +319,16 @@ export class PlateformeService {
             boutiques: { create: [{ boutiqueId: boutique.id }] },
           },
         });
-        const catalogue = await installerCatalogueReference(tx, commerce.id);
+        await installerListesMetier(tx, commerce.id);
         await this.audit.journaliser(
           {
             commerceId: commerce.id,
             action: ACTIONS_AUDIT.PLATEFORME_COMMERCE_CREE,
-            details: { concepteur: concepteur.nom, produits: catalogue.produits },
+            details: { concepteur: concepteur.nom },
           },
           tx,
         );
-        return { commerceId: commerce.id, produits: catalogue.produits };
+        return { commerceId: commerce.id };
       },
       { timeout: 60_000 },
     );
@@ -378,8 +378,8 @@ export class PlateformeService {
   }
 
   /**
-   * Métier du commerce : son sous-domaine, ses modules et son catalogue de départ (le
-   * catalogue déjà installé reste ; « Installer le catalogue » ajoute celui du métier).
+   * Métier du commerce : son sous-domaine, ses modules et le catalogue proposé (les
+   * articles déjà en stock restent ; « Compléter les listes » ajoute ses catégories).
    */
   async changerSecteur(concepteur: ConcepteurConnecte, id: string, secteur: Secteur) {
     const avant = await this.prisma.commerce.findUnique({
@@ -596,7 +596,7 @@ export class PlateformeService {
     });
   }
 
-  /** Complète le catalogue du commerce avec le catalogue de base (sans rien remplacer). */
+  /** Complète les listes du commerce : catégories, marques, modèles (sans rien remplacer). */
   async installerCatalogue(concepteur: ConcepteurConnecte, commerceId: string) {
     if (!(await this.prisma.commerce.findUnique({ where: { id: commerceId } }))) {
       throw new NotFoundException('Commerce introuvable.');
@@ -604,7 +604,7 @@ export class PlateformeService {
     const bilan = await this.prisma.$transaction(
       async (tx) => {
         await this.journal.verrouiller(tx, commerceId);
-        const b = await installerCatalogueReference(tx, commerceId);
+        const b = await installerListesMetier(tx, commerceId);
         await this.journal.ecrire(tx, commerceId, b.changements);
         return b;
       },
@@ -613,7 +613,7 @@ export class PlateformeService {
     await this.audit.journaliser({
       commerceId,
       action: ACTIONS_AUDIT.PLATEFORME_CATALOGUE,
-      details: { concepteur: concepteur.nom, produits: bilan.produits, modeles: bilan.modeles },
+      details: { concepteur: concepteur.nom, categories: bilan.categories, modeles: bilan.modeles },
     });
     const { changements: _, ...compteurs } = bilan;
     return compteurs;

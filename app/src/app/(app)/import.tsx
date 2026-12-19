@@ -1,8 +1,11 @@
+import { colonnesImport, exempleImport } from '@gestvente/commun';
 import * as DocumentPicker from 'expo-document-picker';
 import { useState } from 'react';
 import { Platform } from 'react-native';
+import { TableauExcel } from '@/components/tableau-excel';
 import { Bouton, Carte, Ecran, Message, Texte } from '@/components/ui';
 import { messageErreur } from '@/lib/api';
+import { useSecteur } from '@/lib/secteur';
 import { useSession } from '@/lib/session';
 import { useSync } from '@/lib/sync/contexte';
 
@@ -23,11 +26,14 @@ interface Fichier {
 }
 
 /**
- * Import du catalogue depuis Excel (en ligne) : un premier envoi vérifie le fichier
+ * Import de l'inventaire du commerçant depuis Excel (en ligne) : un premier envoi vérifie le fichier
  * sans rien enregistrer, puis l'utilisateur confirme l'import.
  */
 export default function ImportCatalogue() {
-  const { api } = useSession();
+  const { api, boutique } = useSession();
+  const { secteur } = useSecteur();
+  const colonnes = colonnesImport(secteur);
+  const exemple = exempleImport(secteur);
   const { synchroniser } = useSync();
   const [fichier, setFichier] = useState<Fichier | null>(null);
   const [rapport, setRapport] = useState<Rapport | null>(null);
@@ -60,10 +66,13 @@ export default function ImportCatalogue() {
           name: f.nom,
           type: TYPE_XLSX,
         } as unknown as Blob);
-      const r = await api.requete<Rapport>(`/catalogue/import?simulation=${simulation}`, {
-        methode: 'POST',
-        corps: formulaire,
-      });
+      const r = await api.requete<Rapport>(
+        `/catalogue/import?simulation=${simulation}&boutiqueId=${boutique?.id ?? ''}`,
+        {
+          methode: 'POST',
+          corps: formulaire,
+        },
+      );
       setRapport(r);
       if (!simulation) synchroniser();
     } catch (e) {
@@ -88,25 +97,41 @@ export default function ImportCatalogue() {
 
   return (
     <Ecran
-      titre="Importer le catalogue"
-      sousTitre="Un classeur Excel (.xlsx), une ligne par produit. Nécessite Internet."
+      titre="Importer mon inventaire"
+      sousTitre="Un classeur Excel (.xlsx), une ligne par article. Nécessite Internet."
       enHaut
+      large
     >
-      <Carte>
-        <Texte gras>Colonnes</Texte>
+      <Carte titre="Les colonnes du fichier" icone="list">
+        {colonnes.map((col) => (
+          <Texte key={col.intitule}>
+            <Texte gras>{col.intitule}</Texte>
+            {col.obligatoire ? ' *' : ''} : <Texte discret>{col.explication}</Texte>
+          </Texte>
+        ))}
+        <Texte discret>* Colonnes obligatoires. Gardez les intitulés en ligne 1.</Texte>
+      </Carte>
+      <Carte titre="À quoi le tableau doit ressembler" icone="image">
         <Texte discret>
-          Type (Téléphone ou Accessoire), Catégorie, Marque, Modèle, Nom, Capacité, Couleur, État
-          (Neuf ou Occasion), Code-barres, Garantie (mois), Prix d’achat, Prix de détail, Prix de
-          gros, Seuil de gros.
+          Exemple avec des articles et des prix inventés. Faites glisser le tableau vers la gauche
+          pour voir toutes les colonnes.
         </Texte>
+        <TableauExcel
+          nom="modele-catalogue.xlsx"
+          feuille="Catalogue"
+          intitules={exemple.intitules}
+          lignes={exemple.lignes}
+          description="Exemple de tableau Excel à importer : une ligne d’intitulés, puis une ligne par article"
+        />
         <Texte discret>
-          Un produit existant (même code-barres, sinon même nom) est mis à jour. Les catégories,
-          marques et modèles manquants sont créés.
+          Un article déjà dans votre stock (même code-barres, sinon même nom) est mis à jour. La
+          quantité du fichier remplace celle de la boutique : importer deux fois ne la double pas.
+          Catégories, marques et modèles manquants sont créés.
         </Texte>
       </Carte>
       {Platform.OS === 'web' ? (
         <Bouton
-          titre="Télécharger le modèle"
+          titre="Télécharger ce modèle à remplir"
           variante="secondaire"
           onPress={() => void telechargerModele()}
         />

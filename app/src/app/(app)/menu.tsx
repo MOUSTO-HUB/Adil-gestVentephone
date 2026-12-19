@@ -146,6 +146,13 @@ export default function Menu() {
           <>
             <GrandeTuile
               petite
+              titre="Catalogue"
+              icone="library"
+              couleur={c.succes}
+              onPress={aller('/catalogue')}
+            />
+            <GrandeTuile
+              petite
               titre="Bons d’achat"
               icone="bag-add"
               couleur={c.accent}

@@ -107,7 +107,7 @@ describe('recherche locale', () => {
     ]);
   });
 
-  it('repère les produits sans prix (catalogue de base pas encore complété)', async () => {
+  it('repère les produits sans prix (à compléter)', async () => {
     const b = await nouvelleBase();
     const sansPrix = produit({ nom: 'Tecno Spark 20', prixDetail: 0, prixGros: 0, prixAchat: 0 });
     const prixBoutique = produit({ nom: 'Coque A15', prixDetail: 0 });

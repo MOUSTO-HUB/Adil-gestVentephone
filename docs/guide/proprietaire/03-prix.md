@@ -2,24 +2,42 @@
 
 **Qui :** gérant et propriétaire (jamais le vendeur). **Réseau :** pas nécessaire.
 
-## Au début : saisir vos prix et vos quantités
+## Au début : choisir vos articles dans le catalogue
 
-Le **catalogue de base** (téléphones et accessoires courants) est installé **sans prix ni
-stock** : chaque commerçant fixe ses propres prix, dans sa monnaie.
+Votre stock est **vide** à l'ouverture : aucun article n'est installé d'office. Vous
+choisissez les vôtres dans le **catalogue de votre métier** (téléphonie, librairie…), avec ce
+que vous avez déjà en boutique. Cela marche **sans Internet**.
 
-1. L'**accueil** affiche « N article(s) sans prix » (bandeau orange) : touchez **Saisir les prix et les
-   quantités**. L'écran **Stock** s'ouvre sur ces seuls articles (case **Seulement les
-   produits sans prix**), marqués **Prix à définir**.
-   **Ignorer** cache le bandeau et son bouton ; ils reviennent à la prochaine connexion
-   (identifiant et mot de passe), tant qu'il reste des articles sans prix.
-2. Pour chacun : touchez-le → **Modifier la fiche** → prix d'**achat**, de **détail** et de
-   **gros** → **Enregistrer**.
-3. La **quantité** : sur la fiche, **Ajouter du stock** (bon d'achat avec la quantité et le
-   prix d'achat), ou **Ajuster la quantité** avec un motif.
-4. Beaucoup d'articles d'un coup : Stock → **Importer (Excel)**.
+1. Accueil → **Choisir mes articles** (ou Stock → **Choisir dans le catalogue**, ou Menu →
+   **Catalogue**).
+2. Cherchez un article, ou touchez une **catégorie** (et une **marque** pour les téléphones).
+   Touchez l'article : sa fiche s'ouvre juste en dessous.
+3. Remplissez la fiche. **Tout est modifiable, même le nom** :
+   - la **quantité en stock** (0 si vous n'en avez plus) ;
+   - les prix d'**achat**, de **détail** et de **gros** (vide : comme le détail), et la
+     quantité à partir de laquelle le prix de gros s'applique ;
+   - les détails de la catégorie : capacité, taille, format, couleur, marque ou éditeur,
+     garantie, neuf ou occasion…
+   - **Autre couleur ou taille** ajoute une deuxième fiche du même article.
+4. Un article n'est pas dans la liste ? **Article absent du catalogue**, en bas de l'écran.
+5. Touchez **Voir ma sélection**, vérifiez, puis **Ajouter à mon stock**. Les fiches encadrées
+   en orange sont à compléter.
+6. L'écran **Stock** s'ouvre : tous les articles choisis y sont, prêts à être vendus.
 
-Un article sans prix **ne se vend pas tel quel** : à la vente, l'application demande de
-saisir son prix de vente avant de l'ajouter au tableau.
+![Fiche d'un article du catalogue](../images/catalogue-fiche.jpg)
+
+![Ma sélection](../images/catalogue-selection.jpg)
+
+La sélection non terminée est **gardée sur l'appareil** : vous pouvez la finir plus tard. Elle
+est perdue si vous vous **déconnectez** avant de l'ajouter au stock.
+
+Ces quantités entrent comme **stock de départ** : pas de bon d'achat ni de dette envers un
+fournisseur. Pour une marchandise qui **arrive**, faites un bon d'achat.
+
+**Articles sans prix** (anciens commerces) : l'accueil affiche « N article(s) sans prix »
+(bandeau orange). **Saisir les prix et les quantités** ouvre ces seuls articles ; **Ignorer**
+cache le bandeau jusqu'à la prochaine connexion. Un article sans prix ne se vend pas tel
+quel : l'application demande son prix au moment de la vente.
 
 ## Monnaie du commerce
 
@@ -61,9 +79,22 @@ dans cette boutique seulement. **Revenir aux prix communs** les efface.
 
 ![Prix de la boutique](../images/produit-prix.png)
 
-## Beaucoup de prix d'un coup
+## Importer un inventaire Excel
 
-Stock → **Importer (Excel)** : un classeur avec une ligne par produit (colonnes indiquées à l'écran) ; une **simulation** montre ce qui sera créé ou modifié avant l'import réel.
+**Réseau :** nécessaire. Stock → **Importer (Excel)**. L'écran explique chaque colonne, puis
+montre en image à quoi le tableau doit ressembler.
+
+![Exemple de tableau à importer](../images/import-excel.jpg)
+
+1. **Télécharger ce modèle à remplir** : le classeur a déjà les bonnes colonnes. Remplacez les
+   lignes d'exemple par vos articles, une ligne par article, sans changer la ligne 1.
+2. **Choisir le fichier** : une **simulation** montre ce qui sera créé ou modifié, et les
+   lignes à corriger. Rien n'est encore enregistré.
+3. Lancez l'import. Les articles et leurs quantités apparaissent dans le stock de la boutique.
+
+Un article déjà en stock (même code-barres, sinon même nom) est mis à jour. La **quantité du
+fichier remplace** celle de la boutique : importer deux fois ne la double pas. Quantité vide :
+le stock ne change pas.
 
 ## Remises et reprises
 

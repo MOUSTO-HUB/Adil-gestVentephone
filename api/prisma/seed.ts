@@ -11,7 +11,7 @@ import { completerImei } from '@gestvente/commun';
 import { hash } from '@node-rs/argon2';
 import { clientPrismaAutonome } from '../src/prisma/client-autonome.js';
 import { config } from 'dotenv';
-import { installerCatalogueReference } from '../src/catalogue/installer-reference.js';
+import { installerListesMetier } from '../src/catalogue/installer-listes.js';
 import { Role, TypeClient, TypePiece } from '../src/generated/prisma/client.js';
 
 config({ path: ['.env', '../.env'], quiet: true });
@@ -689,8 +689,8 @@ async function main() {
     data: { montantTotal: totalAccessoires, montantPaye: Math.round(totalAccessoires / 2) },
   });
 
-  // Catalogue de base de la plateforme (comme pour tout nouveau commerçant).
-  const catalogue = await prisma.$transaction((tx) => installerCatalogueReference(tx, commerceId), {
+  // Catégories, marques et modèles du métier (comme pour tout nouveau commerçant).
+  await prisma.$transaction((tx) => installerListesMetier(tx, commerceId), {
     timeout: 60_000,
   });
   // Concepteur de la plateforme (espace concepteur).
@@ -701,7 +701,7 @@ async function main() {
   });
 
   console.log(
-    `Catalogue de base : ${catalogue.produits} produits ajoutés. Concepteur : « concepteur ». ` +
+    `Concepteur : « concepteur ». ` +
       `Données de démonstration créées : ${comptes.length} comptes (${comptes.map((c) => c.identifiant).join(', ')}, PIN 2580), ` +
       `${TELEPHONES.length + ACCESSOIRES.length} produits, ${numeroImei} IMEI, ${CLIENTS.length} clients, ${FOURNISSEURS.length} fournisseurs.`,
   );

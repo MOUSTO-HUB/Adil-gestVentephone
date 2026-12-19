@@ -411,6 +411,64 @@ describe('Catalogue (e2e)', () => {
       ).toBe(2);
     });
 
+    describe('quantités (inventaire du commerçant)', () => {
+      const inventaire = async (quantite: unknown) => {
+        const c = new ExcelJS.Workbook();
+        const f = c.addWorksheet('Catalogue');
+        f.addRow([
+          'Type',
+          'Catégorie',
+          'Nom',
+          'Qté',
+          'Prix d’achat',
+          'Prix de détail',
+          'Prix de gros',
+        ]);
+        f.addRow(['Accessoire', 'Câbles', 'Câble inventaire', quantite, 5000, 10000, 8000]);
+        return Buffer.from(await c.xlsx.writeBuffer());
+      };
+      const envoyerInventaire = async (quantite: unknown, boutiqueId?: string) =>
+        http()
+          .post('/api/catalogue/import')
+          .query({ simulation: false, ...(boutiqueId ? { boutiqueId } : {}) })
+          .auth(gerant.jetonAcces, bearer)
+          .attach('fichier', await inventaire(quantite), { filename: 'inventaire.xlsx' });
+      const stock = () =>
+        prisma.stock.findFirst({
+          where: {
+            boutiqueId: d.boutiqueA.id,
+            produit: { commerceId: d.commerce.id, nom: 'Câble inventaire' },
+          },
+        });
+
+      it('la quantité devient le stock de la boutique ; réimporter ne la double pas', async () => {
+        const premier = await envoyerInventaire(12, d.boutiqueA.id);
+        expect(premier.body).toMatchObject({ crees: 1, erreurs: [] });
+        expect((await stock())?.quantite).toBe(12);
+        await envoyerInventaire(12, d.boutiqueA.id);
+        expect((await stock())?.quantite).toBe(12);
+        await envoyerInventaire(9, d.boutiqueA.id);
+        expect((await stock())?.quantite).toBe(9);
+        // Cellule vide : le stock ne change pas.
+        await envoyerInventaire('', d.boutiqueA.id);
+        const final = await stock();
+        expect(final?.quantite).toBe(9);
+        const mouvements = await prisma.mouvementStock.findMany({
+          where: { produitId: final!.produitId },
+          orderBy: { creeLe: 'asc' },
+        });
+        expect(mouvements.map((m) => m.quantite).sort((a, b) => a - b)).toEqual([-3, 12]);
+      });
+
+      it('refuse : quantité négative, sans boutique, boutique d’un autre', async () => {
+        const negative = await envoyerInventaire(-2, d.boutiqueA.id);
+        expect(negative.body.erreurs[0].messages[0]).toMatch(/négative/);
+        const sans = await envoyerInventaire(3);
+        expect(sans.body.erreurs[0].messages[0]).toMatch(/boutique/);
+        expect((await envoyerInventaire(3, d.boutiqueB.id)).status).toBe(403);
+      });
+    });
+
     it('refuse un fichier illisible ou sans les colonnes obligatoires, et un vendeur', async () => {
       await importer(Buffer.from('pas un classeur'), true).expect(400);
       const c = new ExcelJS.Workbook();
@@ -438,6 +496,14 @@ describe('Catalogue (e2e)', () => {
       const c = new ExcelJS.Workbook();
       await c.xlsx.load(reponse.body as unknown as ArrayBuffer);
       expect(c.worksheets[0].getRow(1).getCell(1).value).toBe('Type');
+      // Le modèle, tel quel, s'importe sans erreur.
+      const { body } = await http()
+        .post('/api/catalogue/import')
+        .query({ simulation: true, boutiqueId: d.boutiqueA.id })
+        .auth(gerant.jetonAcces, bearer)
+        .attach('fichier', reponse.body as Buffer, { filename: 'modele.xlsx' })
+        .expect(200);
+      expect(body).toMatchObject({ lignes: 4, erreurs: [] });
     });
   });
 });

@@ -13,6 +13,7 @@ import { EN_7 } from './en/7';
 import { EN_8 } from './en/8';
 import { EN_9 } from './en/9';
 import { EN_10 } from './en/10';
+import { EN_11 } from './en/11';
 
 export const EN: Record<string, string> = {
   ...EN_1,
@@ -25,4 +26,5 @@ export const EN: Record<string, string> = {
   ...EN_8,
   ...EN_9,
   ...EN_10,
+  ...EN_11,
 };

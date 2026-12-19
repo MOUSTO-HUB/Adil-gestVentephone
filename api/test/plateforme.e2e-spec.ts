@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import { hash } from '@node-rs/argon2';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { ACCESSOIRES_REFERENCE, TELEPHONES_REFERENCE } from '../src/catalogue/reference.js';
+import { categoriesBase, TELEPHONES_REFERENCE } from '@gestvente/commun';
 import type { PrismaService } from '../src/prisma/prisma.service.js';
 import {
   connecter,
@@ -14,8 +14,6 @@ import {
 } from './outils.js';
 
 const MOT_DE_PASSE_CONCEPTEUR = 'Concepteur-Test-2026';
-const PRODUITS_REFERENCE =
-  TELEPHONES_REFERENCE.reduce((t, x) => t + x.variantes.length, 0) + ACCESSOIRES_REFERENCE.length;
 
 describe('Espace concepteur (e2e)', () => {
   let app: INestApplication<App>;
@@ -73,7 +71,7 @@ describe('Espace concepteur (e2e)', () => {
     await http().get('/api/plateforme/commerces').expect(401);
   });
 
-  it('nouveau commerçant : boutique, propriétaire et catalogue de base sans photo', async () => {
+  it('nouveau commerçant : boutique, propriétaire, listes du métier mais aucun article', async () => {
     identifiant = `proprio-${suffixe}`;
     const { body } = await plateforme()
       .post('/commerces', {
@@ -89,33 +87,15 @@ describe('Espace concepteur (e2e)', () => {
       .expect(201);
     commerceId = body.commerceId;
     motDePasse = body.motDePasse;
-    expect(body.produits).toBe(PRODUITS_REFERENCE);
-    const produits = await prisma.produit.findMany({ where: { commerceId } });
-    expect(produits).toHaveLength(PRODUITS_REFERENCE);
-    expect(produits.every((p) => p.photoCle === null)).toBe(true);
-    // Catalogue de base sans prix ni stock : le commerçant saisit les siens.
-    expect(
-      produits.every((p) => p.prixDetail === 0n && p.prixGros === 0n && p.prixAchat === 0n),
-    ).toBe(true);
-    expect(await prisma.stock.count({ where: { produit: { commerceId } } })).toBe(0);
+    // Aucun article prédéfini : le commerçant choisit les siens dans le catalogue.
+    expect(await prisma.produit.count({ where: { commerceId } })).toBe(0);
+    expect(await prisma.categorie.count({ where: { commerceId } })).toBe(
+      categoriesBase('TELEPHONIE').length,
+    );
+    expect(await prisma.modele.count({ where: { commerceId } })).toBe(TELEPHONES_REFERENCE.length);
     expect((await prisma.commerce.findUniqueOrThrow({ where: { id: commerceId } })).monnaie).toBe(
       'XOF',
     );
-    expect(produits.map((p) => p.nom)).toEqual(
-      expect.arrayContaining([
-        'iPhone 13 Pro 128 Go',
-        'Samsung S22 Ultra 256 Go',
-        'Tecno Camon 15 64 Go',
-        'Anticasse iPhone 12',
-        'Casque Bluetooth P47',
-      ]),
-    );
-    const anticasse = produits.find((p) => p.nom === 'Anticasse iPhone 12')!;
-    const compatibles = await prisma.compatibilite.findMany({
-      where: { accessoireId: anticasse.id },
-      include: { modele: true },
-    });
-    expect(compatibles.map((c) => c.modele.nom)).toEqual(['12']);
 
     // Le propriétaire se connecte avec le mot de passe provisoire.
     const session = await connecter(app, identifiant, motDePasse);
@@ -126,7 +106,7 @@ describe('Espace concepteur (e2e)', () => {
     const { body: liste } = await plateforme().get('/commerces').expect(200);
     expect(liste.find((c: { id: string }) => c.id === commerceId)).toMatchObject({
       boutiques: 1,
-      produits: PRODUITS_REFERENCE,
+      produits: 0,
       proprietaire: { nom: 'Mariama Sow' },
     });
   });
@@ -147,19 +127,14 @@ describe('Espace concepteur (e2e)', () => {
     expect(journal?.details).toMatchObject({ avant: 'USD', apres: 'EUR' });
   });
 
-  it('catalogue de base réinstallé : rien n’est remplacé ni dupliqué', async () => {
-    await prisma.produit.updateMany({
-      where: { commerceId, nom: 'iPhone 13 Pro 128 Go' },
-      data: { prixDetail: 5_250_000 },
-    });
-    await prisma.produit.deleteMany({ where: { commerceId, nom: 'Casque Bluetooth P47' } });
+  it('listes du métier complétées : rien n’est remplacé ni dupliqué', async () => {
+    await prisma.categorie.deleteMany({ where: { commerceId, nom: 'Câbles' } });
     const { body } = await plateforme().post(`/commerces/${commerceId}/catalogue`).expect(200);
-    expect(body).toMatchObject({ produits: 1, modeles: 0, marques: 0 });
-    const iphone = await prisma.produit.findFirstOrThrow({
-      where: { commerceId, nom: 'iPhone 13 Pro 128 Go' },
-    });
-    expect(iphone.prixDetail).toBe(5_250_000n);
-    expect(await prisma.produit.count({ where: { commerceId } })).toBe(PRODUITS_REFERENCE);
+    expect(body).toEqual({ categories: 1, marques: 0, modeles: 0 });
+    expect(await prisma.categorie.count({ where: { commerceId } })).toBe(
+      categoriesBase('TELEPHONIE').length,
+    );
+    expect(await prisma.produit.count({ where: { commerceId } })).toBe(0);
   });
 
   it('boutique verrouillée puis retirée : plus d’opération ; restaurée : tout revient', async () => {
@@ -235,7 +210,9 @@ describe('Espace concepteur (e2e)', () => {
     expect(actifs.some((c: { id: string }) => c.id === commerceId)).toBe(false);
     const { body: retires } = await plateforme().get('/commerces?statut=SUPPRIME').expect(200);
     expect(retires.some((c: { id: string }) => c.id === commerceId)).toBe(true);
-    expect(await prisma.produit.count({ where: { commerceId } })).toBe(PRODUITS_REFERENCE);
+    expect(await prisma.categorie.count({ where: { commerceId } })).toBe(
+      categoriesBase('TELEPHONIE').length,
+    );
     await plateforme().post(`/commerces/${commerceId}/statut`, { statut: 'ACTIF' }).expect(204);
 
     // Mot de passe oublié du propriétaire : nouveau mot de passe provisoire.
@@ -289,7 +266,9 @@ describe('Espace concepteur (e2e)', () => {
       .post('/api/auth/connexion')
       .send({ identifiant, motDePasse, appareil: { nom: 'Test', plateforme: 'web' } })
       .expect(403);
-    expect(await prisma.produit.count({ where: { commerceId } })).toBe(PRODUITS_REFERENCE);
+    expect(await prisma.categorie.count({ where: { commerceId } })).toBe(
+      categoriesBase('TELEPHONIE').length,
+    );
 
     const { body: tableau } = await plateforme().get('/tableau').expect(200);
     expect(tableau.abonnements.EXPIRE).toBeGreaterThanOrEqual(1);

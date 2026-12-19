@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import { hash } from '@node-rs/argon2';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { CATEGORIES_LIBRAIRIE, PRODUITS_LIBRAIRIE } from '../src/catalogue/reference-librairie.js';
+import { CATEGORIES_LIBRAIRIE } from '@gestvente/commun';
 import type { PrismaService } from '../src/prisma/prisma.service.js';
 import {
   connecter,
@@ -69,7 +69,7 @@ describe('Métiers : téléphonie, librairie… (e2e)', () => {
     await app.close();
   });
 
-  it('librairie : catalogue du métier, sans téléphone ni modèle', async () => {
+  it('librairie : catégories du métier, aucun article, sans téléphone ni modèle', async () => {
     identifiant = `libraire-${suffixe}`;
     const { body } = await http()
       .post('/api/plateforme/commerces')
@@ -86,13 +86,7 @@ describe('Métiers : téléphonie, librairie… (e2e)', () => {
       .expect(201);
     commerceId = body.commerceId;
     motDePasse = body.motDePasse;
-    expect(body.produits).toBe(PRODUITS_LIBRAIRIE.length);
-
-    const produits = await prisma.produit.findMany({ where: { commerceId } });
-    expect(produits.every((p) => p.type === 'ACCESSOIRE' && p.prixDetail === 0n)).toBe(true);
-    expect(produits.map((p) => p.nom)).toEqual(
-      expect.arrayContaining(['Chapelet 33 grains', 'Boubou de prière homme']),
-    );
+    expect(await prisma.produit.count({ where: { commerceId } })).toBe(0);
     expect(await prisma.modele.count({ where: { commerceId } })).toBe(0);
     expect(await prisma.categorie.count({ where: { commerceId } })).toBe(
       CATEGORIES_LIBRAIRIE.length,

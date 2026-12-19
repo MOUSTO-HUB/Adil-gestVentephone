@@ -251,7 +251,7 @@ export function ChoixArticles({
     setOuverte(false);
     setRecherche('');
     setQuantite('1');
-    // Produit sans prix (catalogue de base pas encore complété) : prix à saisir ici.
+    // Produit sans prix (fiche à compléter) : prix à saisir ici.
     setPrix(p.prixDetail > 0 ? String(p.prixDetail) : '');
     setPrixTouche(false);
     if (p.type === 'TELEPHONE') {

@@ -1,11 +1,12 @@
 /**
  * Types de commerce (secteurs d'activité) servis par la plateforme. Un seul code, une seule
  * API, une seule base : le secteur du commerce choisit son nom d'application, son
- * sous-domaine (app.adil-gestionventephone.com, gestionlibrairie.adil-gestionventephone.com…), son catalogue de départ
+ * sous-domaine (app.adil-gestionventephone.com, gestionlibrairie.adil-gestionventephone.com…), le catalogue d'articles proposé
  * et les modules propres au métier (IMEI, troc, reprise : téléphonie seulement).
  *
  * Nouveau métier : ajouter une entrée ici, la valeur à l'enum `SecteurActivite` du schéma
- * Prisma (migration), son catalogue de départ (`api/src/catalogue/reference-*.ts`), puis
+ * Prisma (migration), son catalogue proposé (`catalogue-<métier>.ts`, branché dans `catalogue-base.ts` et
+ * `import-catalogue.ts`), puis
  * créer le sous-domaine sur l'hébergeur (même dossier que le site).
  */
 export const SECTEURS = ['TELEPHONIE', 'LIBRAIRIE'] as const;

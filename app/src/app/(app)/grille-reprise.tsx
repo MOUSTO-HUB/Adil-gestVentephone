@@ -1,4 +1,5 @@
 import {
+  capacitesModele,
   COEFFICIENTS_REPRISE,
   ETATS_REPRISE,
   type EtatReprise,
@@ -55,17 +56,17 @@ export default function GrilleReprise() {
     [recherche],
   );
   const capacites = useLecture(
-    async (b) =>
-      modele
-        ? (
-            await b.tous<{ capacite: string }>(
-              `SELECT DISTINCT capacite FROM produit
-                WHERE modeleId = ? AND type = 'TELEPHONE' AND capacite IS NOT NULL
-                ORDER BY capacite`,
-              [modele.id],
-            )
-          ).map((x) => x.capacite)
-        : [],
+    async (b) => {
+      if (!modele) return [];
+      const enStock = await b.tous<{ capacite: string }>(
+        `SELECT DISTINCT capacite FROM produit
+          WHERE modeleId = ? AND type = 'TELEPHONE' AND capacite IS NOT NULL
+          ORDER BY capacite`,
+        [modele.id],
+      );
+      // Modèle pas (encore) en stock : ses capacités connues du catalogue.
+      return [...new Set([...enStock.map((x) => x.capacite), ...capacitesModele(modele.nom)])];
+    },
     [modele?.id],
   );
   const choisie = capacite === TOUTES ? null : capacite;

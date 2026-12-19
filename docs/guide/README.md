@@ -43,8 +43,10 @@ boutique et nouveau mot de passe du propriétaire se font depuis la fiche du com
   africaines, celles d'Afrique de l'Ouest en tête (franc guinéen, franc CFA UEMOA, naira,
   cedi…), puis Afrique centrale, du Nord, de l'Est et australe, dollar et euro. Les prix
   déjà saisis ne sont pas convertis. L'abonnement à la plateforme reste en GNF.
-- **Catalogue de base** : installé **sans prix ni stock** ; le commerçant saisit ses prix
-  et quantités (voir [Fixer les prix](proprietaire/03-prix.md)).
+- **Catalogue du métier** : aucun article n'est installé dans un nouveau commerce ; le
+  commerçant choisit les siens dans le catalogue, avec ses quantités et ses prix (voir
+  [Fixer les prix](proprietaire/03-prix.md)). Fiche du commerce → **Compléter les listes**
+  ajoute seulement les catégories, marques et modèles manquants.
 - **Compte protégé « adil-groupe »** : jamais supprimé ni modifié par un autre concepteur ;
   mot de passe fort, valable 6 mois, changé seulement sur le serveur ; l'appareil qui se
   connecte est accepté d'office et les autres sont déconnectés. Voir

@@ -153,36 +153,57 @@ export async function enregistrerOperation<T extends TypeOperation>(
   creerId: () => string,
   maintenant: () => Date = () => new Date(),
 ): Promise<Operation> {
-  const erreur = erreurContenu(nouvelle.type, nouvelle.contenu);
-  if (erreur) throw new ErreurOperation(erreur);
-  const operation: Operation = {
-    id: creerId(),
-    type: nouvelle.type,
-    boutiqueId: nouvelle.boutiqueId,
-    faiteLe: maintenant().toISOString(),
-    contenu: nouvelle.contenu,
-  };
-  await base.transaction(async (tx) => {
-    await (APPLIQUER[nouvelle.type] as AppliquerLocal<T>)(
-      tx,
-      nouvelle.boutiqueId,
-      nouvelle.contenu,
-      () => `provisoire:${creerId()}`,
-      {
-        utilisateurId: nouvelle.utilisateurId ?? '',
-        utilisateurNom: nouvelle.utilisateurNom ?? '',
-      },
-    );
-    await tx.executer(
-      'INSERT INTO operation (id, type, boutiqueId, faiteLe, contenu) VALUES (?, ?, ?, ?, ?)',
-      [
-        operation.id,
-        operation.type,
-        operation.boutiqueId,
-        operation.faiteLe,
-        JSON.stringify(operation.contenu),
-      ],
-    );
+  return (await enregistrerOperations(base, [nouvelle], creerId, maintenant))[0];
+}
+
+/** Opération de n'importe quel type (liste à enregistrer d'un seul bloc). */
+export type OperationQuelconque = { [T in TypeOperation]: NouvelleOperation<T> }[TypeOperation];
+
+/**
+ * Plusieurs opérations d'un seul bloc, dans l'ordre (ex. une sélection du catalogue) : si
+ * l'une est refusée, aucune n'est enregistrée.
+ */
+export async function enregistrerOperations<T extends TypeOperation>(
+  base: BaseSql,
+  nouvelles: NouvelleOperation<T>[],
+  creerId: () => string,
+  maintenant: () => Date = () => new Date(),
+): Promise<Operation[]> {
+  const operations = nouvelles.map((n): Operation => {
+    const erreur = erreurContenu(n.type, n.contenu);
+    if (erreur) throw new ErreurOperation(erreur);
+    return {
+      id: creerId(),
+      type: n.type,
+      boutiqueId: n.boutiqueId,
+      faiteLe: maintenant().toISOString(),
+      contenu: n.contenu,
+    };
   });
-  return operation;
+  await base.transaction(async (tx) => {
+    for (const [i, nouvelle] of nouvelles.entries()) {
+      const operation = operations[i];
+      await (APPLIQUER[nouvelle.type] as AppliquerLocal<T>)(
+        tx,
+        nouvelle.boutiqueId,
+        nouvelle.contenu,
+        () => `provisoire:${creerId()}`,
+        {
+          utilisateurId: nouvelle.utilisateurId ?? '',
+          utilisateurNom: nouvelle.utilisateurNom ?? '',
+        },
+      );
+      await tx.executer(
+        'INSERT INTO operation (id, type, boutiqueId, faiteLe, contenu) VALUES (?, ?, ?, ?, ?)',
+        [
+          operation.id,
+          operation.type,
+          operation.boutiqueId,
+          operation.faiteLe,
+          JSON.stringify(operation.contenu),
+        ],
+      );
+    }
+  });
+  return operations;
 }

@@ -15,10 +15,9 @@ import { type AccesProvisoire, dateSaisie, usePlateforme } from '@/lib/plateform
 
 interface Cree extends AccesProvisoire {
   commerceId: string;
-  produits: number;
 }
 
-/** Nouveau commerçant abonné : commerce, première boutique, propriétaire, catalogue de base. */
+/** Nouveau commerçant abonné : commerce, première boutique, propriétaire. */
 export default function NouveauCommercant() {
   const { requete } = usePlateforme();
   const [commerce, setCommerce] = useState('');
@@ -79,7 +78,7 @@ export default function NouveauCommercant() {
       <Ecran enHaut titre="Commerçant créé" sousTitre={commerce}>
         <Message
           type="succes"
-          texte={`Boutique ouverte et catalogue de base installé (${cree.produits} articles, sans photo ni prix : le commerçant saisit ses prix et quantités en ${libelleMonnaie(monnaie)}).`}
+          texte={`Boutique ouverte, stock vide : le commerçant choisit ses articles dans le catalogue de son métier, avec ses quantités et ses prix en ${libelleMonnaie(monnaie)}.`}
         />
         <Carte titre="Accès du propriétaire" icone="key">
           <Texte>Adresse : {adresseSecteur(secteur)}</Texte>

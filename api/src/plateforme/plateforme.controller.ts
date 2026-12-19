@@ -115,7 +115,7 @@ class NouveauCommerceDto {
   @ApiPropertyOptional({
     enum: SECTEURS,
     description:
-      'Métier du commerce : sous-domaine, catalogue de départ, modules (téléphonie par défaut).',
+      'Métier du commerce : sous-domaine, catalogue proposé, modules (téléphonie par défaut).',
   })
   @IsOptional()
   @IsIn(SECTEURS, { message: 'Métier inconnu : choisissez-le dans la liste.' })
@@ -202,7 +202,7 @@ class FiltreCommercesDto {
 
 /**
  * Espace concepteur (compte distinct des commerçants) : commerces abonnés, abonnements et
- * paiements, boutiques, verrouillage, retrait et restauration, catalogue de base.
+ * paiements, boutiques, verrouillage, retrait et restauration, listes du métier.
  */
 @ApiTags('Plateforme (concepteur)')
 @Controller('plateforme')
@@ -354,7 +354,7 @@ export class PlateformeController {
   @UseGuards(ConcepteurGuard)
   @ApiBearerAuth()
   @HttpCode(200)
-  @ApiOkResponse({ description: 'Nombre d’éléments ajoutés au catalogue du commerce.' })
+  @ApiOkResponse({ description: 'Nombre de catégories, marques et modèles ajoutés.' })
   catalogue(@ConcepteurCourant() c: ConcepteurConnecte, @Param('id', ParseUUIDPipe) id: string) {
     return this.plateforme.installerCatalogue(c, id);
   }

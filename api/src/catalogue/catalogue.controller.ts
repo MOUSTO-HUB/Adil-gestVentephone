@@ -179,6 +179,11 @@ export class CatalogueController {
   @ApiConsumes('multipart/form-data')
   @ApiBody(fichierMultipart('fichier'))
   @ApiQuery({ name: 'simulation', required: false, type: Boolean })
+  @ApiQuery({
+    name: 'boutiqueId',
+    required: false,
+    description: 'Boutique qui reçoit la colonne « Quantité ».',
+  })
   @ApiOkResponse({ type: RapportImportDto })
   @UseInterceptors(
     FileInterceptor('fichier', { limits: { fileSize: IMPORT_TAILLE_MAX, files: 1 } }),
@@ -186,10 +191,11 @@ export class CatalogueController {
   importer(
     @UtilisateurCourant() utilisateur: UtilisateurConnecte,
     @Query('simulation', new ParseBoolPipe({ optional: true })) simulation = false,
+    @Query('boutiqueId', new ParseUUIDPipe({ optional: true })) boutiqueId?: string,
     @UploadedFile() fichier?: Express.Multer.File,
   ): Promise<RapportImport> {
     if (!fichier) throw new BadRequestException('Fichier manquant (champ « fichier »).');
-    return this.imports.importer(utilisateur, fichier.buffer, simulation);
+    return this.imports.importer(utilisateur, fichier.buffer, simulation, boutiqueId ?? null);
   }
 
   /** Classeur modèle à remplir pour l'import. */
@@ -197,12 +203,15 @@ export class CatalogueController {
   @Roles(Role.PROPRIETAIRE, Role.GERANT)
   @ApiBearerAuth()
   @ApiProduces('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-  async modele(@Res() res: Response): Promise<void> {
+  async modele(
+    @UtilisateurCourant() utilisateur: UtilisateurConnecte,
+    @Res() res: Response,
+  ): Promise<void> {
     res.setHeader(
       'Content-Type',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     );
     res.setHeader('Content-Disposition', 'attachment; filename="modele-catalogue.xlsx"');
-    res.send(await this.imports.modele());
+    res.send(await this.imports.modele(utilisateur));
   }
 }

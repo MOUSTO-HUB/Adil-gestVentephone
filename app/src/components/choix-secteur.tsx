@@ -6,7 +6,7 @@ const OPTIONS = SECTEURS.map((s) => ({
   libelle: `${INFOS_SECTEURS[s].libelle} · ${adresseSecteur(s).replace('https://', '')}`,
 }));
 
-/** Métier d'un commerce (son site, ses modules, son catalogue de départ). */
+/** Métier d'un commerce (son site, ses modules, le catalogue proposé). */
 export function ChoixSecteur({
   libelle,
   valeur,
